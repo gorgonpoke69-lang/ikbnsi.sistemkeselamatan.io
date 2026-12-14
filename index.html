@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Semakan Keselamatan Pejabat - IKBN Seri Iskandar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ikbn: {
+                            blue: '#0f294a',
+                            accent: '#1d4ed8',
+                            gold: '#d97706',
+                            light: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Gaya khas untuk cetakan PDF laporan */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-modal-area, #print-modal-area * {
+                visibility: visible;
+            }
+            #print-modal-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white;
+                padding: 20px;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        
+        /* Transisi lancar untuk kad dan butang */
+        .check-row {
+            transition: all 0.2s ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Notifikasi Toast / Mesej Sistem -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal Pengesahan / Dialog -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Pengesahan</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-slate-600 mb-6 leading-relaxed">Adakah anda pasti?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 transition shadow-sm">Ya, Teruskan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Perincian Laporan & Cetakan PDF -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full my-8 overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-ikbn-blue text-white px-6 py-4 flex items-center justify-between no-print">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-file-shield text-amber-400"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Perincian Laporan Keselamatan</h3>
+                </div>
+                <button onclick="closeDetailModal()" class="text-slate-300 hover:text-white p-1.5 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="print-modal-area" class="p-6 overflow-y-auto space-y-5 text-sm">
+                <!-- Kandungan laporan akan dijana secara dinamik di sini -->
+            </div>
+
+            <div class="bg-slate-50 px-6 py-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+                <button onclick="copyModalReportWhatsApp()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-sm">
+                    <i class="fa-brands fa-whatsapp text-base"></i> Salin WhatsApp
+                </button>
+                <div class="flex items-center gap-2 flex-1 sm:flex-none justify-end">
+                    <button onclick="window.print()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition shadow-sm">
+                        <i class="fa-solid fa-print"></i> Cetak / PDF
+                    </button>
+                    <button onclick="closeDetailModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-sm transition">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SKRIN 1: LOG MASUK PEGAWAI & PENTADBIR                                -->
+    <!-- ===================================================================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-ikbn-blue to-blue-950">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200/50">
+            <!-- Header Kad Log Masuk -->
+            <div class="bg-ikbn-blue px-6 py-8 text-center relative overflow-hidden">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-300 via-transparent to-transparent"></div>
+                <div class="relative z-10">
+                    <div class="w-16 h-16 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl mx-auto flex items-center justify-center mb-4 shadow-lg">
+                        <i class="fa-solid fa-shield-halved text-3xl text-amber-400"></i>
+                    </div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wider uppercase mb-2">
+                        Portal Rasmi Keselamatan
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                        IKBN Seri Iskandar
+                    </h1>
+                    <p class="text-blue-200 text-xs sm:text-sm mt-1">
+                        Sistem Semakan Keselamatan Pejabat & Premis
+                    </p>
+                </div>
+            </div>
+
+            <!-- Penukar Mod Log Masuk (Pegawai / Admin) -->
+            <div class="px-6 sm:px-8 pt-6">
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+                    <button type="button" id="login-mode-staff-btn" onclick="setLoginMode('staff')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition bg-blue-700 text-white shadow-sm">
+                        <i class="fa-solid fa-user-tie"></i>
+                        <span>Pegawai / Staf</span>
+                    </button>
+                    <button type="button" id="login-mode-admin-btn" onclick="setLoginMode('admin')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-200/70">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <span>Pentadbir / Admin</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Borang Log Masuk Pegawai -->
+            <form id="login-form" class="p-6 sm:p-8 pt-5 space-y-5">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3">
+                    <i class="fa-solid fa-circle-info text-blue-600 mt-0.5"></i>
+                    <p class="text-xs text-blue-800 leading-relaxed">
+                        Sila masukkan maklumat pengenalan pegawai bertugas untuk mengakses sistem semakan keselamatan pejabat.
+                    </p>
+                </div>
+
+                <div>
+                    <label for="staff-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Nama Penuh Pegawai <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+                        <input type="text" id="staff-name" required placeholder="Contoh: Ahmad bin Abdullah"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-medium transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="staff-id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        No. Kakitangan / ID Pegawai <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-id-badge"></i>
+                        </span>
+                        <input type="text" id="staff-id" required placeholder="Contoh: IKBN-SI-1042"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-medium uppercase transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="staff-dept" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Bahagian / Cawangan Bertugas <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-building-user"></i>
+                        </span>
+                        <select id="staff-dept" required
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-medium bg-white transition">
+                            <option value="">-- Sila Pilih Bahagian / Cawangan --</option>
+                            <option value="Pejabat Pentadbiran">1. Pejabat Pentadbiran</option>
+                            <option value="Pejabat Cawangan Pengurusan Pelajar">2. Pejabat Cawangan Pengurusan Pelajar</option>
+                            <option value="Pejabat Cawangan Pengurusan Fasiliti dan Aset">3. Pejabat Cawangan Pengurusan Fasiliti dan Aset</option>
+                            <option value="Pejabat Cawangan Pengurusan Kawalan dan Kualiti Latihan">4. Pejabat Cawangan Pengurusan Kawalan dan Kualiti Latihan</option>
+                            <option value="Pejabat Cawangan Hubungan Industri dan Kerjasama Strategik">5. Pejabat Cawangan Hubungan Industri dan Kerjasama Strategik</option>
+                        </select>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
+                        <i class="fa-solid fa-lock text-amber-600"></i>
+                        <span>Akses semakan dihadkan kepada Bahagian/Cawangan yang dipilih sahaja.</span>
+                    </p>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="login-submit-btn"
+                        class="w-full py-3.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-sm shadow-lg shadow-blue-700/30 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Log Masuk Pegawai</span>
+                    </button>
+                </div>
+
+                <div class="text-center pt-2 border-t border-slate-100">
+                    <p class="text-[11px] text-slate-400">
+                        Institut Kemahiran Belia Negara Seri Iskandar, Perak<br>
+                        Kementerian Belia dan Sukan Malaysia
+                    </p>
+                </div>
+            </form>
+
+            <!-- Borang Log Masuk Pentadbir / Admin -->
+            <form id="admin-login-form" class="hidden p-6 sm:p-8 pt-5 space-y-5">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-3">
+                    <i class="fa-solid fa-shield-halved text-amber-600 mt-0.5"></i>
+                    <div class="text-xs text-amber-900 leading-relaxed">
+                        <p class="font-bold">Akses Pentadbir Keselamatan</p>
+                        <p class="mt-0.5">Sila masukkan nama pentadbir dan PIN keselamatan rasmi untuk memantau laporan harian kesemua 5 bahagian.</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="admin-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Nama Pentadbir <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </span>
+                        <input type="text" id="admin-name" required placeholder="Contoh: Pentadbir Keselamatan"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20 outline-none text-sm font-medium transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="admin-pin" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        PIN Keselamatan Admin <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                            <i class="fa-solid fa-key"></i>
+                        </span>
+                        <input type="password" id="admin-pin" required placeholder="Masukkan PIN keselamatan admin"
+                            class="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-300 focus:border-amber-600 focus:ring-2 focus:ring-amber-600/20 outline-none text-sm font-medium transition">
+                        <button type="button" onclick="toggleAdminPinVisibility()" title="Tunjuk/Sembunyi PIN"
+                            class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600">
+                            <i id="admin-pin-eye" class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="admin-login-btn"
+                        class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:bg-slate-950 text-amber-400 font-bold text-sm shadow-lg shadow-slate-900/30 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-unlock-keyhole"></i>
+                        <span>Log Masuk Mod Admin</span>
+                    </button>
+                </div>
+
+                <div class="text-center pt-2 border-t border-slate-100">
+                    <p class="text-[11px] text-slate-400">
+                        Institut Kemahiran Belia Negara Seri Iskandar, Perak<br>
+                        Panel Kawalan Pentadbir Keselamatan
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SKRIN 2: PAPAN PEMUKA UTAMA (DASHBOARD)                               -->
+    <!-- ===================================================================== -->
+    <div id="dashboard-screen" class="hidden flex-col min-h-screen">
+        
+        <!-- Bar Navigasi Atas (Sticky) -->
+        <header class="bg-ikbn-blue text-white sticky top-0 z-30 shadow-md">
+            <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-shield-halved text-amber-400 text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-bold text-sm sm:text-base leading-tight">Semakan Keselamatan Pejabat</h1>
+                            <span id="header-admin-badge" class="hidden px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">MOD ADMIN</span>
+                        </div>
+                        <p class="text-xs text-blue-200 font-medium">IKBN Seri Iskandar</p>
+                    </div>
+                </div>
+
+                <!-- Maklumat Pegawai & Masa -->
+                <div class="flex items-center gap-3 ml-auto">
+                    <div class="text-right hidden sm:block">
+                        <p id="header-staff-name" class="text-xs font-bold text-white">-</p>
+                        <p id="header-staff-meta" class="text-[11px] text-blue-200">-</p>
+                    </div>
+                    <div class="h-8 w-px bg-white/15 hidden sm:block"></div>
+                    <div class="text-right bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
+                        <p id="live-date" class="text-[11px] font-semibold text-amber-300 leading-tight">-</p>
+                        <p id="live-time" class="text-xs font-mono font-bold text-white leading-tight">-</p>
+                    </div>
+                    <button onclick="handleLogout()" title="Log Keluar"
+                        class="p-2.5 rounded-xl bg-red-500/20 hover:bg-red-600 text-red-200 hover:text-white border border-red-400/30 transition flex items-center gap-1.5 text-xs font-semibold">
+                        <i class="fa-solid fa-power-off"></i>
+                        <span class="hidden md:inline">Log Keluar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bar Info Pegawai untuk Paparan Mudah Alih -->
+            <div class="bg-blue-950/60 px-4 py-2 border-t border-white/10 sm:hidden flex items-center justify-between text-xs">
+                <span class="text-blue-200 truncate"><i class="fa-solid fa-user-check text-amber-400 mr-1.5"></i><strong id="mobile-staff-name" class="text-white">-</strong></span>
+                <span id="mobile-staff-id" class="text-blue-300 font-mono text-[11px] shrink-0 ml-2">-</span>
+            </div>
+        </header>
+
+        <!-- Kandungan Utama -->
+        <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+            <!-- Banner Peringatan Keselamatan Wajib -->
+            <div class="bg-amber-50 border-l-4 border-amber-500 rounded-r-2xl rounded-l-md p-4 shadow-sm flex items-start gap-3.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                    <i class="fa-solid fa-bell text-lg"></i>
+                </div>
+                <div>
+                    <h2 class="text-xs sm:text-sm font-extrabold text-amber-900 uppercase tracking-wide">
+                        Peringatan Keselamatan Wajib
+                    </h2>
+                    <p class="text-xs sm:text-sm text-amber-800 mt-1 font-medium leading-relaxed">
+                        "Setiap pintu bilik pegawai hendaklah <strong>berkunci</strong> sebelum meninggalkan pejabat manakala segala suis bagi peralatan dan perkakasan elektrik hendaklah <strong>ditutup</strong>."
+                    </p>
+                </div>
+            </div>
+
+            <!-- Navigasi Tab Utama -->
+            <div id="main-nav-tabs" class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 gap-1.5">
+                <button id="tab-btn-admin" onclick="switchTab('admin')"
+                    class="hidden py-3 px-4 rounded-xl text-xs sm:text-sm font-bold items-center justify-center gap-2 transition bg-slate-900 text-amber-400 shadow-sm">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Dashboard Admin</span>
+                </button>
+                <button id="tab-btn-checklist" onclick="switchTab('checklist')"
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-blue-700 text-white shadow-sm">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span>Borang Semakan</span>
+                </button>
+                <button id="tab-btn-history" onclick="switchTab('history')"
+                    class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Rekod & Sejarah</span>
+                    <span id="history-badge" class="px-2 py-0.5 text-[11px] rounded-full bg-slate-200 text-slate-700">0</span>
+                </button>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- TAB 0: PAPAN PEMUKA ADMIN (KHUSUS PENTADBIR)                    -->
+            <!-- =============================================================== -->
+            <div id="tab-content-admin" class="hidden space-y-6">
+                
+                <!-- Kad Pemilih Tarikh & Statistik Ringkas Harian -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-8 h-8 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-calendar-check"></i>
+                                </span>
+                                <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Pemantauan Status Penghantaran Harian</h2>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-1">Semak status penghantaran laporan keselamatan bagi setiap bahagian pada tarikh dipilih.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 self-start sm:self-center">
+                            <label for="admin-monitor-date" class="text-xs font-bold text-slate-600 pl-1">Tarikh:</label>
+                            <input type="date" id="admin-monitor-date" onchange="renderAdminDashboard()"
+                                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
+                            <button type="button" onclick="resetAdminMonitorDateToday()" title="Hari Ini"
+                                class="px-2.5 py-1.5 rounded-lg bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-bold transition">
+                                Hari Ini
+                            </button>
+                            <button type="button" onclick="manualRefreshData()" title="Muat Semula Data"
+                                class="px-2.5 py-1.5 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-rotate"></i> Segar Semula
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kad Statistik Ringkas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        <div class="bg-blue-50/70 border border-blue-200/80 rounded-2xl p-4 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                                <i class="fa-solid fa-file-lines"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold text-blue-800 uppercase tracking-wider">Jumlah Laporan</p>
+                                <p id="admin-stat-total" class="text-2xl font-extrabold text-slate-900">0</p>
+                                <p class="text-[11px] text-slate-500">Rekod diterima pada tarikh ini</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                                <i class="fa-solid fa-building-circle-check"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Bahagian Selesai</p>
+                                <p id="admin-stat-depts" class="text-2xl font-extrabold text-slate-900">0 / 5</p>
+                                <p class="text-[11px] text-slate-500">Bahagian telah menghantar</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-red-50/70 border border-red-200/80 rounded-2xl p-4 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center text-lg shrink-0 shadow-sm">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold text-red-800 uppercase tracking-wider">Isu Keselamatan</p>
+                                <p id="admin-stat-issues" class="text-2xl font-extrabold text-slate-900">0</p>
+                                <p class="text-[11px] text-slate-500">Item bertanda 'Tidak' dikesan</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Matriks 5 Bahagian / Cawangan -->
+                    <div>
+                        <h3 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider mb-3">
+                            Status Mengikut Bahagian / Cawangan (<span id="admin-selected-date-label">-</span>)
+                        </h3>
+                        <div id="admin-dept-matrix" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <!-- Kad matriks 5 bahagian dijana secara dinamik -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kad Eksport Laporan Pukal ke CSV / Excel -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-file-excel text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">Eksport Laporan Pukal (CSV / Microsoft Excel)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Muat turun rekod semakan keselamatan mengikut julat tarikh dan bahagian untuk tujuan audit atau fail rasmi.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div>
+                            <label for="export-start-date" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Tarikh Mula</label>
+                            <input type="date" id="export-start-date"
+                                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label for="export-end-date" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Tarikh Akhir</label>
+                            <input type="date" id="export-end-date"
+                                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label for="export-dept-filter" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Bahagian / Cawangan</label>
+                            <select id="export-dept-filter"
+                                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
+                                <option value="ALL">Semua 5 Bahagian / Cawangan</option>
+                                <option value="Pejabat Pentadbiran">1. Pejabat Pentadbiran</option>
+                                <option value="Pejabat Cawangan Pengurusan Pelajar">2. Pejabat Cawangan Pengurusan Pelajar</option>
+                                <option value="Pejabat Cawangan Pengurusan Fasiliti dan Aset">3. Pejabat Cawangan Pengurusan Fasiliti dan Aset</option>
+                                <option value="Pejabat Cawangan Pengurusan Kawalan dan Kualiti Latihan">4. Pejabat Cawangan Pengurusan Kawalan dan Kualiti Latihan</option>
+                                <option value="Pejabat Cawangan Hubungan Industri dan Kerjasama Strategik">5. Pejabat Cawangan Hubungan Industri dan Kerjasama Strategik</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <p class="text-xs text-slate-500">
+                            <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>
+                            Fail dijana dalam format <strong>UTF-8 CSV</strong> yang serasi sepenuhnya dengan Microsoft Excel & Google Sheets.
+                        </p>
+                        <button type="button" onclick="exportReportsToCSV()"
+                            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-download"></i>
+                            <span>Muat Turun CSV / Excel</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kad Tetapan Keselamatan PIN Admin -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-key text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">Tetapan Keselamatan Admin</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Kemas kini PIN log masuk pentadbir. Masukkan PIN semasa dan PIN baharu untuk pengesahan.</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleUpdateAdminPin(event)" class="grid grid-cols-1 sm:grid-cols-3 items-end gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <div>
+                            <label for="current-admin-pin-verify" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">PIN Semasa</label>
+                            <input type="password" id="current-admin-pin-verify" required placeholder="Masukkan PIN semasa"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label for="new-admin-pin" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">PIN Baharu (Min. 4 aksara)</label>
+                            <input type="password" id="new-admin-pin" minlength="4" required placeholder="Masukkan PIN baharu"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
+                        </div>
+                        <button type="submit" id="save-admin-pin-btn"
+                            class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-bold transition flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Simpan PIN Baharu</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Kad Info Sistem & Profil Pentadbir -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-server text-base"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">Info Sistem & Pentadbir Aktif</h3>
+                            <p id="admin-system-info" class="text-xs text-slate-600 mt-0.5">
+                                Pentadbir: <strong id="admin-profile-name">-</strong> &bull; Jumlah Keseluruhan Rekod: <strong id="admin-total-all-records">0</strong> &bull; Status Pangkalan Data: <strong id="admin-db-status" class="text-emerald-600">Aktif</strong>
+                            </p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold self-start sm:self-center">
+                        <i class="fa-solid fa-shield-check text-blue-700"></i> Google Sheets Cloud
+                    </span>
+                </div>
+
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- TAB 1: BORANG SEMAKAN KESELAMATAN                               -->
+            <!-- =============================================================== -->
+            <div id="tab-content-checklist" class="space-y-6">
+                
+                <!-- Panel Kawalan Pantas (Semakan Pukal & Ringkasan Status) -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-sm font-bold text-slate-900">Tindakan Semakan Pukal</h3>
+                            <span id="active-dept-pill" class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-bold">-</span>
+                        </div>
+                        <p id="bulk-action-desc" class="text-xs text-slate-500 mt-0.5">Tandakan semua kawasan di bahagian anda sebagai selamat jika tiada masalah dikesan.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="markAllSafe()"
+                            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Tanda Semua Selamat (Ya)</span>
+                        </button>
+                        <button type="button" onclick="confirmResetChecklist()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Set Semula</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bar Kemajuan Semakan -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between text-xs font-bold mb-2">
+                        <span class="text-slate-600">Kemajuan Semakan Aktif: <span id="progress-text" class="text-blue-700">0 / 0 Item Disemak</span></span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-emerald-600"><i class="fa-solid fa-circle-check mr-1"></i>Ya: <span id="count-yes">0</span></span>
+                            <span class="text-red-600"><i class="fa-solid fa-circle-exclamation mr-1"></i>Tidak: <span id="count-no">0</span></span>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                        <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- BEKAS DINAMIK UNTUK SEMUA 5 BAHAGIAN / CAWANGAN PEJABAT -->
+                <div id="departments-checklist-container" class="space-y-6">
+                    <!-- Seksyen 1 hingga 5 akan dijana secara dinamik oleh JavaScript -->
+                </div>
+
+                <!-- Butang Tindakan Penghantaran Laporan -->
+                <div class="bg-white rounded-2xl p-5 shadow-md border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="text-center sm:text-left">
+                        <p class="text-sm font-bold text-slate-900">Selesai Membuat Semakan?</p>
+                        <p class="text-xs text-slate-500">Pastikan semua ruangan telah disemak sebelum menghantar laporan rasmi.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+                        <button type="button" onclick="copyCurrentDraftWhatsApp()"
+                            class="flex-1 sm:flex-none px-4 py-3.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-brands fa-whatsapp text-base"></i>
+                            <span>Salin WhatsApp</span>
+                        </button>
+                        <button type="button" id="submit-report-btn" onclick="submitReport()"
+                            class="flex-1 sm:flex-none px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white font-bold text-xs sm:text-sm shadow-lg shadow-blue-700/25 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Hantar Laporan Semakan</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- =============================================================== -->
+            <!-- TAB 2: REKOD & SEJARAH SEMAKAN                                  -->
+            <!-- =============================================================== -->
+            <div id="tab-content-history" class="hidden space-y-5">
+                <!-- Bar Penapis & Statistik -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 class="text-base font-bold text-slate-900">Rekod Laporan Keselamatan</h2>
+                            <span id="history-scope-badge" class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-bold">-</span>
+                        </div>
+                        <p id="history-scope-desc" class="text-xs text-slate-500 mt-0.5">Senarai semakan keselamatan yang telah dihantar mengikut bahagian bertugas.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="manualRefreshData()" title="Muat Semula Rekod"
+                            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                        <select id="filter-dept" onchange="renderHistoryList()"
+                            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-slate-50 focus:border-blue-600 outline-none max-w-xs">
+                            <option value="ALL">Semua Bahagian / Cawangan</option>
+                            <option value="Pejabat Pentadbiran">1. Pejabat Pentadbiran</option>
+                            <option value="Pejabat Cawangan Pengurusan Pelajar">2. Pejabat Cawangan Pengurusan Pelajar</option>
+                            <option value="Pejabat Cawangan Pengurusan Fasiliti dan Aset">3. Pejabat Cawangan Pengurusan Fasiliti dan Aset</option>
+                            <option value="Pejabat Cawangan Pengurusan Kawalan dan Kualiti Latihan">4. Pejabat Cawangan Pengurusan Kawalan dan Kualiti Latihan</option>
+                            <option value="Pejabat Cawangan Hubungan Industri dan Kerjasama Strategik">5. Pejabat Cawangan Hubungan Industri dan Kerjasama Strategik</option>
+                        </select>
+                        <select id="filter-status" onchange="renderHistoryList()"
+                            class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-slate-50 focus:border-blue-600 outline-none">
+                            <option value="ALL">Semua Status</option>
+                            <option value="SELAMAT">Selamat Sepenuhnya</option>
+                            <option value="MASALAH">Perlu Perhatian (Ada 'Tidak')</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Senarai Kad Sejarah Laporan -->
+                <div id="history-list-container" class="space-y-3">
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+                        <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i>
+                        <p class="text-sm text-slate-500 font-medium">Memuatkan rekod laporan...</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-8">
+            <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+                <p>&copy; 2026 <strong>IKBN Seri Iskandar</strong>. Hak Cipta Terpelihara.</p>
+                <p>Sistem Semakan Keselamatan Pejabat &bull; Mematuhi Garis Panduan Keselamatan Premis</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- SKRIP APLIKASI & INTEGRASI GOOGLE SHEETS (PERCUMA)                    -->
+    <!-- ===================================================================== -->
+    <script>
+        // =====================================================================
+        // TAMPAL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
+        // =====================================================================
+        const GOOGLE_SHEET_API_URL = "https://script.google.com/a/macros/kbs.gov.my/s/AKfycbzg99DuaCQrDzdI5-nusF5KemcMvUlP3jrMyRvS3x_xlwIxG_4xCsp3PKHid80Cjsp7jA/exec";
+
+        const LOCAL_STORAGE_REPORTS_KEY = 'ikbn_si_security_reports_gsheet';
+        const LOCAL_STORAGE_PIN_KEY = 'ikbn_si_admin_pin_gsheet';
+
+        let currentAdminPin = localStorage.getItem(LOCAL_STORAGE_PIN_KEY) || 'IKBN2026';
+        let isCloudConnected = false;
+
+        // Konfigurasi Bersepadu Semua 5 Kawasan Pejabat
+        const DEPARTMENTS_CONFIG = [
+            {
+                key: 'pentadbiran',
+                num: 1,
+                name: 'Pejabat Pentadbiran',
+                shortName: 'Pentadbiran',
+                noteLetter: 'k',
+                badgeColor: 'bg-blue-500/20 border-blue-400/30 text-blue-300',
+                pillColor: 'bg-blue-100 text-blue-800 border-blue-200',
+                items: [
+                    { id: 'p_pengarah', letter: 'a', label: 'Bilik Pengarah', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'p_tppl', letter: 'b', label: 'Bilik TPPL', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'p_tphep', letter: 'c', label: 'Bilik TPHEP', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'p_kbpk', letter: 'd', label: 'Bilik KBPK', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'p_kpt', letter: 'e', label: 'Bilik KPT', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'p_kcka', letter: 'f', label: 'Bilik KCKA', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'p_fail', letter: 'g', label: 'Bilik Fail', type: 'door', desc: 'Pintu berkunci & dokumen selamat' },
+                    { id: 'p_pencetak', letter: 'h', label: 'Bilik Mesin Pencetak', type: 'door', desc: 'Pintu berkunci & mesin dimatikan' },
+                    { id: 'p_ruangan', letter: 'i', label: 'Ruangan Pejabat', type: 'area', desc: 'Keadaan teratur, tingkap & pintu utama berkunci' },
+                    { id: 'p_suis', letter: 'j', label: 'Suis elektrik lampu/kipas dll.', type: 'switch', desc: 'Semua suis lampu, kipas & peralatan ditutup' }
+                ]
+            },
+            {
+                key: 'cpp',
+                num: 2,
+                name: 'Pejabat Cawangan Pengurusan Pelajar',
+                shortName: 'CPP',
+                noteLetter: 'g',
+                badgeColor: 'bg-amber-500/20 border-amber-400/30 text-amber-300',
+                pillColor: 'bg-amber-100 text-amber-800 border-amber-200',
+                items: [
+                    { id: 'c_kcpp', letter: 'a', label: 'Bilik KCPP', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'c_kubi', letter: 'b', label: 'Bilik KUBI', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'c_sukan', letter: 'c', label: 'Bilik Pegawai Sukan', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'c_pengambilan', letter: 'd', label: 'Bilik Pegawai Pengambilan', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'c_ruangan', letter: 'e', label: 'Ruangan Pejabat', type: 'area', desc: 'Keadaan teratur, tingkap & pintu utama berkunci' },
+                    { id: 'c_suis', letter: 'f', label: 'Suis elektrik lampu/kipas dll.', type: 'switch', desc: 'Semua suis lampu, kipas & peralatan ditutup' }
+                ]
+            },
+            {
+                key: 'fasiliti',
+                num: 3,
+                name: 'Pejabat Cawangan Pengurusan Fasiliti dan Aset',
+                shortName: 'CPFA',
+                noteLetter: 'f',
+                badgeColor: 'bg-teal-500/20 border-teal-400/30 text-teal-300',
+                pillColor: 'bg-teal-100 text-teal-800 border-teal-200',
+                items: [
+                    { id: 'f_kcpfa', letter: 'a', label: 'Bilik KCPFA', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'f_jurutera', letter: 'b', label: 'Bilik Penolong Jurutera/ Pembantu Jurutera', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'f_pptm', letter: 'c', label: 'Bilik Penolong Pegawai Teknologi Maklumat', type: 'door', desc: 'Pintu berkunci & peralatan ICT selamat' },
+                    { id: 'f_ruangan', letter: 'd', label: 'Ruangan Pejabat', type: 'area', desc: 'Keadaan teratur, tingkap & pintu utama berkunci' },
+                    { id: 'f_suis', letter: 'e', label: 'Suis elektrik lampu/kipas dll.', type: 'switch', desc: 'Semua suis lampu, kipas & peralatan ditutup' }
+                ]
+            },
+            {
+                key: 'kualiti',
+                num: 4,
+                name: 'Pejabat Cawangan Pengurusan Kawalan dan Kualiti Latihan',
+                shortName: 'CPKK',
+                noteLetter: 'f',
+                badgeColor: 'bg-purple-500/20 border-purple-400/30 text-purple-300',
+                pillColor: 'bg-purple-100 text-purple-800 border-purple-200',
+                items: [
+                    { id: 'k_kcpkk', letter: 'a', label: 'Bilik KCPKK', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'k_penolong', letter: 'b', label: 'Bilik Penolong Pegawai', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'k_pencetak', letter: 'c', label: 'Bilik Mesin Pencetak', type: 'door', desc: 'Pintu berkunci & mesin dimatikan' },
+                    { id: 'k_ruangan', letter: 'd', label: 'Ruangan Pejabat', type: 'area', desc: 'Keadaan teratur, tingkap & pintu utama berkunci' },
+                    { id: 'k_suis', letter: 'e', label: 'Suis elektrik lampu/kipas dll.', type: 'switch', desc: 'Semua suis lampu, kipas & peralatan ditutup' }
+                ]
+            },
+            {
+                key: 'industri',
+                num: 5,
+                name: 'Pejabat Cawangan Hubungan Industri dan Kerjasama Strategik',
+                shortName: 'CHIKS',
+                noteLetter: 'f',
+                badgeColor: 'bg-rose-500/20 border-rose-400/30 text-rose-300',
+                pillColor: 'bg-rose-100 text-rose-800 border-rose-200',
+                items: [
+                    { id: 'i_kchiks', letter: 'a', label: 'Bilik KCHIKS', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'i_pembantu', letter: 'b', label: 'Bilik Pembantu CHIKS', type: 'door', desc: 'Pintu berkunci rapat' },
+                    { id: 'i_promosi', letter: 'c', label: 'Bilik Penyimpanan Barang Promosi', type: 'door', desc: 'Pintu berkunci & stor barang selamat' },
+                    { id: 'i_ruangan', letter: 'd', label: 'Ruangan Pejabat', type: 'area', desc: 'Keadaan teratur, tingkap & pintu utama berkunci' },
+                    { id: 'i_suis', letter: 'e', label: 'Suis elektrik lampu/kipas dll.', type: 'switch', desc: 'Semua suis lampu, kipas & peralatan ditutup' }
+                ]
+            }
+        ];
+
+        let staffSession = null;
+        let checklistState = {};
+        let notesState = {};
+        let adminSelectedDeptKey = 'pentadbiran';
+        let reportsHistory = loadLocalReports();
+        let activeModalReport = null;
+
+        function loadLocalReports() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_REPORTS_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveLocalReports(list) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_REPORTS_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        // Fungsi Muat Turun Data Terkini dari Google Sheets
+        async function syncFromGoogleSheets(silent = false) {
+            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("TAMPAL_URL")) {
+                updateAdminSystemInfo();
+                return;
+            }
+            try {
+                const res = await fetch(GOOGLE_SHEET_API_URL);
+                const data = await res.json();
+                if (data.status === 'success') {
+                    isCloudConnected = true;
+                    if (data.adminPin) {
+                        currentAdminPin = String(data.adminPin);
+                        localStorage.setItem(LOCAL_STORAGE_PIN_KEY, currentAdminPin);
+                    }
+                    const fetched = data.reports || [];
+                    fetched.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
+                    reportsHistory = fetched;
+                    saveLocalReports(reportsHistory);
+
+                    updateHistoryBadgeCount();
+                    renderHistoryList();
+                    if (staffSession && staffSession.isAdmin) {
+                        renderAdminDashboard();
+                    }
+                    updateAdminSystemInfo();
+                }
+            } catch (error) {
+                isCloudConnected = false;
+                updateAdminSystemInfo();
+                if (!silent) {
+                    showToast("Menggunakan data sandaran tempatan (Gagal menyambung ke Google Sheets).", "warning");
+                }
+            }
+        }
+
+        window.manualRefreshData = async function() {
+            showToast("Memuat semula data terkini daripada Google Sheets...", "info");
+            await syncFromGoogleSheets(false);
+            if (isCloudConnected) {
+                showToast("Data terkini berjaya disegerakkan!", "success");
+            }
+        };
+
+        // Fungsi Hantar Data ke Google Sheets
+        async function postToGoogleSheets(payload) {
+            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("TAMPAL_URL")) return false;
+            try {
+                await fetch(GOOGLE_SHEET_API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            } catch (error) {
+                console.error("Ralat menghantar ke Google Sheets:", error);
+                return false;
+            }
+        }
+
+        function getLocalISODate(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getReportISODate(rep) {
+            if (rep.isoDate) return rep.isoDate;
+            if (rep.timestampMs) return getLocalISODate(new Date(rep.timestampMs));
+            if (rep.dateStr && rep.dateStr.includes('/')) {
+                const parts = rep.dateStr.split('/');
+                if (parts.length === 3) {
+                    return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+                }
+            }
+            return '';
+        }
+
+        function getDeptConfigByName(deptName) {
+            if (!deptName) return DEPARTMENTS_CONFIG[0];
+            const exact = DEPARTMENTS_CONFIG.find(d => d.name === deptName);
+            if (exact) return exact;
+            if (deptName.includes('Hubungan Industri')) return DEPARTMENTS_CONFIG[4];
+            return DEPARTMENTS_CONFIG[0];
+        }
+
+        function getDeptConfigByKey(key) {
+            return DEPARTMENTS_CONFIG.find(d => d.key === key) || DEPARTMENTS_CONFIG[0];
+        }
+
+        function getActiveDeptConfig() {
+            if (!staffSession) return null;
+            if (staffSession.isAdmin) return getDeptConfigByKey(adminSelectedDeptKey);
+            return getDeptConfigByName(staffSession.dept);
+        }
+
+        function getActiveSectionKey() {
+            const cfg = getActiveDeptConfig();
+            return cfg ? cfg.key : null;
+        }
+
+        function initChecklistState() {
+            checklistState = {};
+            notesState = {};
+            DEPARTMENTS_CONFIG.forEach(dept => {
+                notesState[dept.key] = '';
+                dept.items.forEach(item => {
+                    checklistState[item.id] = null;
+                });
+            });
+        }
+
+        function buildDepartmentSections() {
+            const container = document.getElementById('departments-checklist-container');
+            if (!container || !staffSession) return;
+
+            const isAdmin = staffSession.isAdmin;
+            const activeCfg = getActiveDeptConfig();
+            const activeKey = activeCfg ? activeCfg.key : '';
+
+            const activePill = document.getElementById('active-dept-pill');
+            if (activePill && activeCfg) {
+                activePill.textContent = `Aktif: ${activeCfg.num}. ${activeCfg.name}`;
+            }
+
+            let adminSwitcherHtml = '';
+            if (isAdmin) {
+                const optionsHtml = DEPARTMENTS_CONFIG.map(d =>
+                    `<option value="${d.key}" ${d.key === activeKey ? 'selected' : ''}>${d.num}. ${d.name}</option>`
+                ).join('');
+                adminSwitcherHtml = `
+                    <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center text-sm shrink-0">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </span>
+                            <div>
+                                <p class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Mod Semakan Pentadbir</p>
+                                <p class="text-[11px] text-slate-300">Pilih kawasan pejabat yang ingin anda semak atau audit:</p>
+                            </div>
+                        </div>
+                        <select onchange="changeAdminChecklistDept(this.value)"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-white focus:border-amber-400 outline-none">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                `;
+            }
+
+            const sectionsHtml = DEPARTMENTS_CONFIG.map(dept => {
+                const isUnlocked = dept.key === activeKey;
+                const lockedOverlayBadge = isUnlocked
+                    ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+                            <i class="fa-solid fa-unlock"></i> Bahagian Anda - Aktif
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-950/60 border border-white/15 text-slate-300 text-xs font-semibold">
+                            <i class="fa-solid fa-lock text-amber-400"></i> Akses Terhad — Khusus untuk Pegawai ${dept.name} sahaja
+                       </span>`;
+
+                const sectionActionBtn = isUnlocked
+                    ? `<button type="button" onclick="markSectionSafe('${dept.key}')"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm shrink-0">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Tanda Semua '${dept.shortName}' Selamat</span>
+                       </button>`
+                    : `<span class="px-3 py-1.5 rounded-xl bg-white/10 text-slate-300 text-[11px] font-semibold flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-ban"></i> Dikunci
+                       </span>`;
+
+                return `
+                    <section id="section-${dept.key}"
+                        class="rounded-2xl shadow-sm border overflow-hidden transition-all ${isUnlocked ? 'bg-white border-blue-300 ring-2 ring-blue-600/15' : 'bg-slate-50/90 border-slate-200 opacity-80'}">
+                        
+                        <div class="${isUnlocked ? 'bg-ikbn-blue' : 'bg-slate-700'} text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="w-7 h-7 rounded-lg ${isUnlocked ? 'bg-amber-400 text-slate-950' : 'bg-slate-600 text-slate-200'} font-extrabold text-xs flex items-center justify-center shrink-0">
+                                        ${dept.num}
+                                    </span>
+                                    <h3 class="font-extrabold text-sm sm:text-base tracking-tight">${dept.name}</h3>
+                                </div>
+                                <div>${lockedOverlayBadge}</div>
+                            </div>
+                            ${sectionActionBtn}
+                        </div>
+
+                        <div id="items-container-${dept.key}" class="divide-y divide-slate-100"></div>
+
+                        <div class="p-4 sm:p-5 bg-slate-50/80 border-t border-slate-200">
+                            <label for="notes-${dept.key}" class="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
+                                <span>
+                                    <span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-mono mr-1.5">${dept.noteLetter}.</span>
+                                    Ruang Catatan (${dept.name})
+                                    <span class="font-normal text-slate-500 ml-1">— untuk pegawai mencatat apa saja penemuan</span>
+                                </span>
+                                ${isUnlocked ? `<span id="note-req-badge-${dept.key}" class="hidden text-[11px] font-extrabold text-red-600 bg-red-50 px-2 py-0.5 rounded border border-red-200">* Wajib diisi (ada item 'Tidak')</span>` : ''}
+                            </label>
+                            <textarea id="notes-${dept.key}" rows="2"
+                                ${isUnlocked ? '' : 'disabled'}
+                                oninput="updateSectionNote('${dept.key}', this.value)"
+                                placeholder="${isUnlocked ? 'Catatkan sebarang penemuan, kerosakan, pintu tidak berkunci, atau suis yang masih terbuka di bahagian ini...' : 'Ruang catatan dikunci (Bukan bahagian bertugas anda)'}"
+                                class="w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition outline-none ${isUnlocked ? 'bg-white border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 text-slate-800' : 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'}">${notesState[dept.key] || ''}</textarea>
+                        </div>
+                    </section>
+                `;
+            }).join('');
+
+            container.innerHTML = adminSwitcherHtml + sectionsHtml;
+        }
+
+        window.changeAdminChecklistDept = function(deptKey) {
+            adminSelectedDeptKey = deptKey;
+            buildDepartmentSections();
+            renderChecklistItems();
+        };
+
+        window.updateSectionNote = function(deptKey, value) {
+            notesState[deptKey] = value;
+        };
+
+        function renderChecklistItems() {
+            if (!staffSession) return;
+            const activeKey = getActiveSectionKey();
+
+            DEPARTMENTS_CONFIG.forEach(dept => {
+                const listContainer = document.getElementById(`items-container-${dept.key}`);
+                if (!listContainer) return;
+
+                const isUnlocked = dept.key === activeKey;
+
+                listContainer.innerHTML = dept.items.map(item => {
+                    const val = checklistState[item.id];
+                    const isYes = val === 'Ya';
+                    const isNo = val === 'Tidak';
+
+                    let typeIcon = 'fa-door-closed text-slate-400';
+                    if (item.type === 'switch') typeIcon = 'fa-plug-circle-bolt text-amber-500';
+                    if (item.type === 'area') typeIcon = 'fa-building text-blue-500';
+
+                    const rowBg = !isUnlocked ? 'bg-slate-50/60' : isNo ? 'bg-red-50/80' : isYes ? 'bg-emerald-50/40' : 'bg-white hover:bg-slate-50/80';
+                    const yesBtnClass = !isUnlocked ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : isYes ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm ring-2 ring-emerald-600/20' : 'bg-white hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border-slate-300';
+                    const noBtnClass = !isUnlocked ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : isNo ? 'bg-red-600 text-white border-red-600 shadow-sm ring-2 ring-red-600/20' : 'bg-white hover:bg-red-50 text-slate-600 hover:text-red-700 border-slate-300';
+
+                    return `
+                        <div class="check-row px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${rowBg}">
+                            <div class="flex items-start gap-3">
+                                <span class="w-6 h-6 rounded-md ${isUnlocked ? 'bg-slate-100 text-slate-700' : 'bg-slate-200/70 text-slate-400'} font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                    ${item.letter}.
+                                </span>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <i class="fa-solid ${typeIcon} text-xs"></i>
+                                        <p class="text-xs sm:text-sm font-bold ${isUnlocked ? (isNo ? 'text-red-900' : 'text-slate-800') : 'text-slate-500'}">
+                                            ${item.label}
+                                        </p>
+                                    </div>
+                                    <p class="text-[11px] ${isUnlocked ? 'text-slate-500' : 'text-slate-400'} mt-0.5">${item.desc}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 self-end sm:self-center shrink-0">
+                                <button type="button"
+                                    ${isUnlocked ? `onclick="setCheckItem('${item.id}', 'Ya')"` : 'disabled'}
+                                    class="px-4 py-2 rounded-xl border text-xs font-extrabold transition flex items-center gap-1.5 ${yesBtnClass}">
+                                    <i class="fa-solid fa-check"></i>
+                                    <span>Ya</span>
+                                </button>
+                                <button type="button"
+                                    ${isUnlocked ? `onclick="setCheckItem('${item.id}', 'Tidak')"` : 'disabled'}
+                                    class="px-4 py-2 rounded-xl border text-xs font-extrabold transition flex items-center gap-1.5 ${noBtnClass}">
+                                    <i class="fa-solid fa-xmark"></i>
+                                    <span>Tidak</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            });
+
+            updateProgressStats();
+        }
+
+        window.setCheckItem = function(itemId, value) {
+            if (!staffSession) return;
+            const activeCfg = getActiveDeptConfig();
+            if (!activeCfg || !activeCfg.items.some(i => i.id === itemId)) return;
+
+            checklistState[itemId] = value;
+            renderChecklistItems();
+
+            if (value === 'Tidak') {
+                const noteEl = document.getElementById(`notes-${activeCfg.key}`);
+                if (noteEl && !noteEl.value.trim()) {
+                    showToast("Sila nyatakan penemuan / masalah pada Ruang Catatan di bawah.", "warning");
+                }
+            }
+        };
+
+        window.markAllSafe = function() {
+            const activeCfg = getActiveDeptConfig();
+            if (activeCfg) markSectionSafe(activeCfg.key);
+        };
+
+        window.markSectionSafe = function(deptKey) {
+            const activeCfg = getActiveDeptConfig();
+            if (!activeCfg || activeCfg.key !== deptKey) return;
+
+            activeCfg.items.forEach(item => { checklistState[item.id] = 'Ya'; });
+            renderChecklistItems();
+            showToast(`Semua ${activeCfg.items.length} item di ${activeCfg.name} telah ditandakan Selamat (Ya).`, "success");
+        };
+
+        window.confirmResetChecklist = function() {
+            const activeCfg = getActiveDeptConfig();
+            if (!activeCfg) return;
+
+            showConfirmModal(
+                "Set Semula Borang Semakan",
+                `Adakah anda pasti ingin mengosongkan semua pilihan dan catatan bagi ${activeCfg.name}?`,
+                () => {
+                    activeCfg.items.forEach(item => { checklistState[item.id] = null; });
+                    notesState[activeCfg.key] = '';
+                    const noteEl = document.getElementById(`notes-${activeCfg.key}`);
+                    if (noteEl) noteEl.value = '';
+                    renderChecklistItems();
+                    showToast("Borang semakan telah diset semula.", "info");
+                }
+            );
+        };
+
+        function updateProgressStats() {
+            const activeCfg = getActiveDeptConfig();
+            if (!activeCfg) return;
+
+            const total = activeCfg.items.length;
+            let yesCount = 0;
+            let noCount = 0;
+
+            activeCfg.items.forEach(item => {
+                if (checklistState[item.id] === 'Ya') yesCount++;
+                else if (checklistState[item.id] === 'Tidak') noCount++;
+            });
+
+            const checked = yesCount + noCount;
+            const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+
+            document.getElementById('progress-text').textContent = `${checked} / ${total} Item Disemak (${activeCfg.shortName})`;
+            document.getElementById('count-yes').textContent = yesCount;
+            document.getElementById('count-no').textContent = noCount;
+
+            const bar = document.getElementById('progress-bar');
+            bar.style.width = `${pct}%`;
+            bar.className = `h-2.5 rounded-full transition-all duration-300 ${noCount > 0 ? 'bg-amber-500' : (checked === total && total > 0 ? 'bg-emerald-600' : 'bg-blue-600')}`;
+
+            const reqBadge = document.getElementById(`note-req-badge-${activeCfg.key}`);
+            if (reqBadge) {
+                if (noCount > 0) reqBadge.classList.remove('hidden');
+                else reqBadge.classList.add('hidden');
+            }
+        }
+
+        window.setLoginMode = function(mode) {
+            const staffBtn = document.getElementById('login-mode-staff-btn');
+            const adminBtn = document.getElementById('login-mode-admin-btn');
+            const staffForm = document.getElementById('login-form');
+            const adminForm = document.getElementById('admin-login-form');
+
+            if (mode === 'staff') {
+                staffBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition bg-blue-700 text-white shadow-sm";
+                adminBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-200/70";
+                staffForm.classList.remove('hidden');
+                adminForm.classList.add('hidden');
+            } else {
+                adminBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition bg-slate-900 text-amber-400 shadow-sm";
+                staffBtn.className = "py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600 hover:bg-slate-200/70";
+                adminForm.classList.remove('hidden');
+                staffForm.classList.add('hidden');
+            }
+        };
+
+        window.toggleAdminPinVisibility = function() {
+            const input = document.getElementById('admin-pin');
+            const eye = document.getElementById('admin-pin-eye');
+            if (input.type === 'password') {
+                input.type = 'text';
+                eye.className = 'fa-solid fa-eye-slash';
+            } else {
+                input.type = 'password';
+                eye.className = 'fa-solid fa-eye';
+            }
+        };
+
+        function updateHistoryBadgeCount() {
+            if (!staffSession) return;
+            const badge = document.getElementById('history-badge');
+            if (staffSession.isAdmin) {
+                badge.textContent = reportsHistory.length;
+            } else {
+                badge.textContent = reportsHistory.filter(r => r.staffDept === staffSession.dept).length;
+            }
+        }
+
+        function updateAdminSystemInfo() {
+            const nameEl = document.getElementById('admin-profile-name');
+            const totalEl = document.getElementById('admin-total-all-records');
+            const dbEl = document.getElementById('admin-db-status');
+            if (nameEl && staffSession) nameEl.textContent = staffSession.name;
+            if (totalEl) totalEl.textContent = reportsHistory.length;
+            if (dbEl) {
+                if (isCloudConnected) {
+                    dbEl.textContent = 'Google Sheets (Aktif)';
+                    dbEl.className = 'text-emerald-600 font-bold';
+                } else {
+                    dbEl.textContent = 'Sandaran Tempatan';
+                    dbEl.className = 'text-amber-600 font-bold';
+                }
+            }
+        }
+
+        // Log Masuk Pegawai
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('staff-name').value.trim();
+            const staffId = document.getElementById('staff-id').value.trim().toUpperCase();
+            const dept = document.getElementById('staff-dept').value;
+
+            if (!name || !staffId || !dept) {
+                showToast("Sila lengkapkan semua maklumat log masuk.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('login-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Memuatkan...</span>`;
+
+            staffSession = { name, staffId, dept, isAdmin: false };
+            const deptCfg = getDeptConfigByName(dept);
+
+            document.getElementById('header-staff-name').textContent = name;
+            document.getElementById('header-staff-meta').textContent = `${staffId} • ${dept}`;
+            document.getElementById('mobile-staff-name').textContent = name;
+            document.getElementById('mobile-staff-id').textContent = `${staffId} (${deptCfg.shortName})`;
+            document.getElementById('header-admin-badge').classList.add('hidden');
+
+            const navTabs = document.getElementById('main-nav-tabs');
+            navTabs.className = "bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-2 gap-1.5";
+            document.getElementById('tab-btn-admin').classList.add('hidden');
+            document.getElementById('tab-btn-admin').classList.remove('flex');
+            document.getElementById('tab-btn-checklist').classList.remove('hidden');
+            document.getElementById('tab-btn-checklist').classList.add('flex');
+
+            const filterDeptEl = document.getElementById('filter-dept');
+            filterDeptEl.value = dept;
+            filterDeptEl.disabled = true;
+            filterDeptEl.classList.add('opacity-75', 'cursor-not-allowed');
+            document.getElementById('history-scope-badge').textContent = `Akses Bahagian: ${deptCfg.shortName}`;
+            document.getElementById('history-scope-desc').textContent = `Paparan rekod terhad kepada laporan ${dept} sahaja.`;
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            document.getElementById('dashboard-screen').classList.add('flex');
+
+            initChecklistState();
+            buildDepartmentSections();
+            renderChecklistItems();
+            switchTab('checklist');
+
+            if (deptCfg.key !== 'pentadbiran') {
+                setTimeout(() => {
+                    const targetSec = document.getElementById(`section-${deptCfg.key}`);
+                    if (targetSec) targetSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 250);
+            }
+
+            await syncFromGoogleSheets(true);
+            updateHistoryBadgeCount();
+            renderHistoryList();
+            
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>Log Masuk Pegawai</span>`;
+            showToast(`Selamat bertugas, ${name} (${dept})!`, "success");
+        });
+
+        // Log Masuk Admin
+        document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('admin-name').value.trim();
+            const pin = document.getElementById('admin-pin').value.trim();
+
+            if (!name || !pin) {
+                showToast("Sila lengkapkan Nama Pentadbir dan PIN Keselamatan.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('admin-login-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Mengesahkan...</span>`;
+
+            // Segerakkan PIN terkini & rekod dari Google Sheets terlebih dahulu
+            await syncFromGoogleSheets(true);
+
+            if (pin !== currentAdminPin) {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-unlock-keyhole"></i><span>Log Masuk Mod Admin</span>`;
+                showToast("PIN Keselamatan Admin tidak sah! Sila cuba semula.", "error");
+                document.getElementById('admin-pin').focus();
+                return;
+            }
+
+            staffSession = { name, staffId: 'ADMIN', dept: 'Pentadbir Keselamatan (Semua Bahagian)', isAdmin: true };
+
+            document.getElementById('header-staff-name').textContent = name;
+            document.getElementById('header-staff-meta').textContent = `Pentadbir Keselamatan • Semua 5 Bahagian`;
+            document.getElementById('mobile-staff-name').textContent = `${name} (ADMIN)`;
+            document.getElementById('mobile-staff-id').textContent = 'PENTADBIR';
+            document.getElementById('header-admin-badge').classList.remove('hidden');
+
+            const navTabs = document.getElementById('main-nav-tabs');
+            navTabs.className = "bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-3 gap-1.5";
+            document.getElementById('tab-btn-admin').classList.remove('hidden');
+            document.getElementById('tab-btn-admin').classList.add('flex');
+            document.getElementById('tab-btn-checklist').classList.remove('hidden');
+            document.getElementById('tab-btn-checklist').classList.add('flex');
+
+            const filterDeptEl = document.getElementById('filter-dept');
+            filterDeptEl.disabled = false;
+            filterDeptEl.value = 'ALL';
+            filterDeptEl.classList.remove('opacity-75', 'cursor-not-allowed');
+            document.getElementById('history-scope-badge').textContent = 'Akses Penuh Admin (Semua 5 Bahagian)';
+            document.getElementById('history-scope-desc').textContent = 'Senarai lengkap semua laporan keselamatan merentas kesemua bahagian/cawangan.';
+
+            const todayISO = getLocalISODate();
+            document.getElementById('admin-monitor-date').value = todayISO;
+            document.getElementById('export-start-date').value = todayISO;
+            document.getElementById('export-end-date').value = todayISO;
+
+            initChecklistState();
+            buildDepartmentSections();
+            renderChecklistItems();
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-screen').classList.remove('hidden');
+            document.getElementById('dashboard-screen').classList.add('flex');
+
+            switchTab('admin');
+            updateHistoryBadgeCount();
+            renderAdminDashboard();
+            updateAdminSystemInfo();
+
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-unlock-keyhole"></i><span>Log Masuk Mod Admin</span>`;
+            showToast(`Log masuk Mod Admin berjaya. Selamat datang, ${name}!`, "success");
+        });
+
+        window.handleLogout = function() {
+            showConfirmModal(
+                "Log Keluar Sistem",
+                "Adakah anda pasti ingin log keluar dari Sistem Semakan Keselamatan Pejabat?",
+                () => {
+                    const wasAdmin = staffSession && staffSession.isAdmin;
+                    staffSession = null;
+                    initChecklistState();
+                    document.getElementById('dashboard-screen').classList.add('hidden');
+                    document.getElementById('dashboard-screen').classList.remove('flex');
+                    document.getElementById('login-screen').classList.remove('hidden');
+                    document.getElementById('staff-name').value = '';
+                    document.getElementById('staff-id').value = '';
+                    document.getElementById('staff-dept').value = '';
+                    document.getElementById('admin-name').value = '';
+                    document.getElementById('admin-pin').value = '';
+                    setLoginMode(wasAdmin ? 'admin' : 'staff');
+                    showToast("Anda telah berjaya log keluar.", "info");
+                }
+            );
+        };
+
+        window.switchTab = async function(tabName) {
+            const btnAdmin = document.getElementById('tab-btn-admin');
+            const btnCheck = document.getElementById('tab-btn-checklist');
+            const btnHist = document.getElementById('tab-btn-history');
+            const contentAdmin = document.getElementById('tab-content-admin');
+            const contentCheck = document.getElementById('tab-content-checklist');
+            const contentHist = document.getElementById('tab-content-history');
+
+            if (btnAdmin) btnAdmin.className = `${staffSession && staffSession.isAdmin ? 'flex' : 'hidden'} py-3 px-4 rounded-xl text-xs sm:text-sm font-bold items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100`;
+            if (btnCheck) btnCheck.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100";
+            if (btnHist) btnHist.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100";
+
+            contentAdmin.classList.add('hidden');
+            contentCheck.classList.add('hidden');
+            contentHist.classList.add('hidden');
+
+            if (tabName === 'admin') {
+                btnAdmin.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-slate-900 text-amber-400 shadow-sm";
+                contentAdmin.classList.remove('hidden');
+                await syncFromGoogleSheets(true);
+                renderAdminDashboard();
+            } else if (tabName === 'checklist') {
+                btnCheck.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-blue-700 text-white shadow-sm";
+                contentCheck.classList.remove('hidden');
+            } else {
+                btnHist.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-blue-700 text-white shadow-sm";
+                contentHist.classList.remove('hidden');
+                await syncFromGoogleSheets(true);
+                renderHistoryList();
+            }
+        };
+
+        // Hantar Laporan ke Google Sheets
+        window.submitReport = async function() {
+            if (!staffSession) return;
+            const activeDept = getActiveDeptConfig();
+            const activeKey = activeDept.key;
+            const activeItems = activeDept.items;
+
+            const uncheckedItems = activeItems.filter(item => checklistState[item.id] === null);
+            if (uncheckedItems.length > 0) {
+                showToast(`Terdapat ${uncheckedItems.length} item di ${activeDept.name} yang belum disemak.`, "error");
+                return;
+            }
+
+            const hasNo = activeItems.some(i => checklistState[i.id] === 'Tidak');
+            const noteInputEl = document.getElementById(`notes-${activeKey}`);
+            const noteValue = noteInputEl ? noteInputEl.value.trim() : '';
+
+            if (hasNo && !noteValue) {
+                showToast(`Sila isi Ruang Catatan ${activeDept.name} untuk menerangkan item bertanda 'Tidak'.`, "error");
+                if (noteInputEl) noteInputEl.focus();
+                return;
+            }
+
+            const btn = document.getElementById('submit-report-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menghantar...</span>`;
+
+            const now = new Date();
+            const isoDate = getLocalISODate(now);
+            const dateStr = now.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+            const recordedItems = {};
+            const recordedNotes = {};
+
+            DEPARTMENTS_CONFIG.forEach(dept => {
+                const isDeptActive = dept.key === activeKey;
+                recordedNotes[dept.key] = isDeptActive ? noteValue : 'Tidak Berkaitan / Bukan Bahagian Bertugas';
+                dept.items.forEach(item => {
+                    recordedItems[item.id] = isDeptActive ? checklistState[item.id] : 'Tidak Berkaitan';
+                });
+            });
+
+            const totalIssues = activeItems.filter(i => checklistState[i.id] === 'Tidak').length;
+            const overallStatus = totalIssues === 0 ? 'SELAMAT' : 'PERLU TINDAKAN';
+
+            const reportPayload = {
+                id: 'REP-' + now.getTime(),
+                staffName: staffSession.name,
+                staffId: staffSession.staffId,
+                staffDept: activeDept.name,
+                checkedSectionKey: activeKey,
+                isoDate,
+                dateStr,
+                timeStr,
+                timestampMs: now.getTime(),
+                overallStatus,
+                totalIssues,
+                items: recordedItems,
+                notesByDept: recordedNotes
+            };
+
+            try {
+                // Simpan terus ke Google Sheets
+                await postToGoogleSheets({
+                    action: 'addReport',
+                    report: reportPayload
+                });
+
+                // Kemas kini memori & paparan serta-merta
+                reportsHistory.unshift(reportPayload);
+                saveLocalReports(reportsHistory);
+                updateHistoryBadgeCount();
+
+                showToast(`Laporan semakan bagi ${activeDept.name} berjaya disimpan ke Google Sheets!`, "success");
+                
+                initChecklistState();
+                buildDepartmentSections();
+                renderChecklistItems();
+                switchTab('history');
+                openReportDetail(reportPayload.id);
+
+            } catch (error) {
+                showToast("Ralat semasa menghantar laporan.", "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span>Hantar Laporan Semakan</span>`;
+            }
+        };
+
+        function getReportDeptNote(rep, deptKey) {
+            if (rep.notesByDept && typeof rep.notesByDept[deptKey] !== 'undefined') {
+                return rep.notesByDept[deptKey];
+            }
+            return 'Tidak Berkaitan / Bukan Bahagian Bertugas';
+        }
+
+        window.resetAdminMonitorDateToday = function() {
+            document.getElementById('admin-monitor-date').value = getLocalISODate();
+            renderAdminDashboard();
+        };
+
+        window.renderAdminDashboard = function() {
+            const monitorDateInput = document.getElementById('admin-monitor-date');
+            if (!monitorDateInput) return;
+
+            const selectedISO = monitorDateInput.value || getLocalISODate();
+            const [y, m, d] = selectedISO.split('-');
+            document.getElementById('admin-selected-date-label').textContent = `${d}/${m}/${y}`;
+
+            const dayReports = reportsHistory.filter(rep => getReportISODate(rep) === selectedISO);
+            const totalReportsCount = dayReports.length;
+            let completedDeptsCount = 0;
+            let totalDayIssues = 0;
+
+            dayReports.forEach(r => { totalDayIssues += Number(r.totalIssues || 0); });
+
+            const matrixHtml = DEPARTMENTS_CONFIG.map(dept => {
+                const deptReports = dayReports.filter(r => r.staffDept === dept.name || r.checkedSectionKey === dept.key);
+                const latestRep = deptReports.length > 0 ? deptReports[0] : null;
+
+                if (latestRep) {
+                    completedDeptsCount++;
+                    const isSafe = latestRep.overallStatus === 'SELAMAT';
+                    const cardBorder = isSafe ? 'border-emerald-300 bg-emerald-50/40' : 'border-red-300 bg-red-50/50';
+                    const statusBadge = isSafe
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold"><i class="fa-solid fa-circle-check"></i> Sudah Dihantar (Selamat)</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-600 text-white text-[11px] font-extrabold"><i class="fa-solid fa-triangle-exclamation"></i> Dihantar (${latestRep.totalIssues} Isu)</span>`;
+
+                    return `
+                        <div onclick="openReportDetail('${latestRep.id}')"
+                            class="rounded-2xl p-4 border-2 ${cardBorder} hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-slate-800 text-white font-bold text-xs flex items-center justify-center shrink-0">${dept.num}</span>
+                                    <h4 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">${dept.name}</h4>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                                ${statusBadge}
+                                <div class="text-right text-[11px] text-slate-600">
+                                    <p class="font-bold text-slate-800">${latestRep.staffName}</p>
+                                    <p><i class="fa-regular fa-clock mr-1"></i>${latestRep.timeStr}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    return `
+                        <div class="rounded-2xl p-4 border border-dashed border-slate-300 bg-slate-50/90 flex flex-col justify-between gap-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-slate-300 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">${dept.num}</span>
+                                    <h4 class="text-xs sm:text-sm font-bold text-slate-600 leading-snug">${dept.name}</h4>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-extrabold">
+                                    <i class="fa-solid fa-clock"></i> Belum Dihantar
+                                </span>
+                                <span class="text-[11px] text-slate-400 italic">Menunggu laporan pegawai</span>
+                            </div>
+                        </div>
+                    `;
+                }
+            }).join('');
+
+            document.getElementById('admin-stat-total').textContent = totalReportsCount;
+            document.getElementById('admin-stat-depts').textContent = `${completedDeptsCount} / ${DEPARTMENTS_CONFIG.length}`;
+            document.getElementById('admin-stat-issues').textContent = totalDayIssues;
+            document.getElementById('admin-dept-matrix').innerHTML = matrixHtml;
+            updateAdminSystemInfo();
+        };
+
+        window.exportReportsToCSV = function() {
+            const startDate = document.getElementById('export-start-date').value;
+            const endDate = document.getElementById('export-end-date').value;
+            const deptFilter = document.getElementById('export-dept-filter').value;
+
+            if (startDate && endDate && startDate > endDate) {
+                showToast("Tarikh Mula tidak boleh melebihi Tarikh Akhir.", "error");
+                return;
+            }
+
+            const matchedReports = reportsHistory.filter(rep => {
+                const repISO = getReportISODate(rep);
+                if (startDate && repISO && repISO < startDate) return false;
+                if (endDate && repISO && repISO > endDate) return false;
+                if (deptFilter !== 'ALL' && rep.staffDept !== deptFilter) return false;
+                return true;
+            });
+
+            if (matchedReports.length === 0) {
+                showToast("Tiada rekod ditemui dalam julat tarikh dan bahagian yang dipilih.", "warning");
+                return;
+            }
+
+            const escapeCSV = (val) => `"${String(val ?? '').replace(/\r?\n|\r/g, ' ').replace(/"/g, '""')}"`;
+
+            const headers = [
+                'Bil', 'Tarikh', 'Masa', 'Bahagian / Cawangan', 'Nama Pegawai',
+                'No. Kakitangan', 'Status Keseluruhan', 'Bilangan Isu (Tidak)',
+                'Senarai Item Bermasalah', 'Perincian Semua Semakan', 'Catatan Penemuan'
+            ];
+
+            const rows = matchedReports.map((rep, index) => {
+                const deptCfg = getDeptConfigByName(rep.staffDept);
+                const checkedKey = rep.checkedSectionKey || deptCfg.key;
+                const activeDeptObj = getDeptConfigByKey(checkedKey);
+
+                const problematicItems = [];
+                const allAnswers = [];
+
+                activeDeptObj.items.forEach(item => {
+                    const ans = rep.items ? (rep.items[item.id] || '-') : '-';
+                    allAnswers.push(`(${item.letter}) ${item.label}: ${ans}`);
+                    if (ans === 'Tidak') problematicItems.push(`(${item.letter}) ${item.label}`);
+                });
+
+                const noteText = getReportDeptNote(rep, checkedKey);
+
+                return [
+                    index + 1, rep.dateStr || '-', rep.timeStr || '-', rep.staffDept || '-',
+                    rep.staffName || '-', rep.staffId || '-', rep.overallStatus || '-',
+                    rep.totalIssues || 0,
+                    problematicItems.length > 0 ? problematicItems.join('; ') : 'Tiada',
+                    allAnswers.join(' | '), noteText || 'Tiada catatan'
+                ].map(escapeCSV).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.map(escapeCSV).join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            const fileDateSuffix = startDate && endDate ? `${startDate}_hingga_${endDate}` : getLocalISODate();
+            link.href = url;
+            link.download = `Laporan_Keselamatan_IKBN_SI_${fileDateSuffix}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast(`Berjaya mengeksport ${matchedReports.length} rekod laporan ke fail CSV/Excel.`, "success");
+        };
+
+        window.handleUpdateAdminPin = async function(e) {
+            e.preventDefault();
+            if (!staffSession || !staffSession.isAdmin) return;
+
+            const verifyPinInput = document.getElementById('current-admin-pin-verify');
+            const newPinInput = document.getElementById('new-admin-pin');
+            const verifyPin = verifyPinInput ? verifyPinInput.value.trim() : '';
+            const newPin = newPinInput.value.trim();
+
+            if (verifyPin !== currentAdminPin) {
+                showToast("PIN semasa tidak sepadan. Sila semak semula.", "error");
+                if (verifyPinInput) verifyPinInput.focus();
+                return;
+            }
+
+            if (newPin.length < 4) {
+                showToast("PIN Admin baharu mestilah sekurang-kurangnya 4 aksara.", "error");
+                return;
+            }
+
+            const btn = document.getElementById('save-admin-pin-btn');
+            btn.disabled = true;
+
+            await postToGoogleSheets({ action: 'updatePin', newPin: newPin });
+            currentAdminPin = newPin;
+            localStorage.setItem(LOCAL_STORAGE_PIN_KEY, newPin);
+
+            if (verifyPinInput) verifyPinInput.value = '';
+            newPinInput.value = '';
+            btn.disabled = false;
+            showToast("PIN Keselamatan Admin berjaya dikemas kini!", "success");
+        };
+
+        window.confirmDeleteReport = function(reportId) {
+            if (!staffSession || !staffSession.isAdmin) return;
+            showConfirmModal(
+                "Padam Rekod Laporan",
+                "Adakah anda pasti ingin memadam rekod laporan ini secara kekal daripada Google Sheets?",
+                async () => {
+                    await postToGoogleSheets({ action: 'deleteReport', id: reportId });
+                    reportsHistory = reportsHistory.filter(r => r.id !== reportId);
+                    saveLocalReports(reportsHistory);
+                    updateHistoryBadgeCount();
+                    renderHistoryList();
+                    renderAdminDashboard();
+                    closeDetailModal();
+                    showToast("Rekod laporan telah berjaya dipadam.", "info");
+                }
+            );
+        };
+
+        window.renderHistoryList = function() {
+            const container = document.getElementById('history-list-container');
+            const filterStatus = document.getElementById('filter-status').value;
+            const filterDept = document.getElementById('filter-dept').value;
+
+            const isAdmin = staffSession && staffSession.isAdmin;
+            const userDept = staffSession ? staffSession.dept : '';
+
+            const filtered = reportsHistory.filter(rep => {
+                if (!isAdmin && rep.staffDept !== userDept) return false;
+                const matchStatus = filterStatus === 'ALL' 
+                    || (filterStatus === 'SELAMAT' && rep.overallStatus === 'SELAMAT')
+                    || (filterStatus === 'MASALAH' && rep.overallStatus !== 'SELAMAT');
+                const matchDept = !isAdmin || filterDept === 'ALL' || rep.staffDept === filterDept;
+                return matchStatus && matchDept;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200">
+                        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-folder-open text-xl"></i>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-700">Tiada Rekod Ditemui</h3>
+                        <p class="text-xs text-slate-500 mt-1">Belum ada laporan semakan keselamatan direkodkan bagi tapisan ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(rep => {
+                const isSafe = rep.overallStatus === 'SELAMAT';
+                const badgeClass = isSafe ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200';
+                const badgeIcon = isSafe ? 'fa-circle-check' : 'fa-triangle-exclamation';
+                const badgeText = isSafe ? 'SELAMAT' : `PERLU TINDAKAN (${rep.totalIssues} Isu)`;
+
+                const deptCfg = getDeptConfigByName(rep.staffDept);
+                const checkedSectionKey = rep.checkedSectionKey || deptCfg.key;
+                const activeNote = getReportDeptNote(rep, checkedSectionKey);
+
+                return `
+                    <div onclick="openReportDetail('${rep.id}')"
+                        class="bg-white hover:bg-blue-50/30 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 hover:border-blue-300 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold border ${badgeClass}">
+                                    <i class="fa-solid ${badgeIcon}"></i> ${badgeText}
+                                </span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border ${deptCfg.pillColor}">
+                                    <i class="fa-solid fa-building"></i> ${rep.staffDept}
+                                </span>
+                                <span class="text-xs font-bold text-slate-500">
+                                    <i class="fa-regular fa-calendar mr-1"></i>${rep.dateStr} &bull; ${rep.timeStr}
+                                </span>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-900">
+                                Pegawai: ${rep.staffName} <span class="text-xs font-normal text-slate-500">(${rep.staffId})</span>
+                            </h4>
+                            ${(!isSafe && activeNote && activeNote !== 'Tidak Berkaitan / Bukan Bahagian Bertugas') ? `
+                                <p class="text-xs text-red-700 bg-red-50 px-2.5 py-1.5 rounded-lg border border-red-100 mt-1 line-clamp-1">
+                                    <strong>Catatan Penemuan:</strong> ${activeNote}
+                                </p>
+                            ` : ''}
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 shrink-0 border-t sm:border-t-0 pt-3 sm:pt-0 border-slate-100">
+                            <span class="text-xs font-bold text-blue-700 flex items-center gap-1">
+                                Lihat Laporan <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.openReportDetail = function(reportId) {
+            const rep = reportsHistory.find(r => r.id === reportId);
+            if (!rep) return;
+
+            activeModalReport = rep;
+            const isSafe = rep.overallStatus === 'SELAMAT';
+            const deptCfg = getDeptConfigByName(rep.staffDept);
+            const checkedSectionKey = rep.checkedSectionKey || deptCfg.key;
+
+            const sectionsHtml = DEPARTMENTS_CONFIG.map(dept => {
+                const isCheckedSection = checkedSectionKey === dept.key;
+                const noteText = getReportDeptNote(rep, dept.key);
+
+                if (!isCheckedSection) {
+                    return `
+                        <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/80">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="font-bold text-slate-600 text-xs uppercase tracking-wider">
+                                    ${dept.num}. ${dept.name}
+                                </h4>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-200 text-slate-600 text-[11px] font-bold">
+                                    Tidak Berkaitan / Bukan Bahagian Bertugas
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const rowsHtml = dept.items.map(item => {
+                    const val = rep.items[item.id] || '-';
+                    const isItemSafe = val === 'Ya';
+                    return `
+                        <tr class="border-b border-slate-100 last:border-0">
+                            <td class="py-2 pr-3 text-slate-700"><strong>${item.letter}.</strong> ${item.label}</td>
+                            <td class="py-2 text-right font-bold ${isItemSafe ? 'text-emerald-600' : 'text-red-600'}">
+                                ${isItemSafe ? 'Ya (Selamat)' : 'Tidak (Bermasalah)'}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                return `
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800 text-white px-3.5 py-2.5 rounded-t-xl">
+                            <h4 class="font-bold text-xs uppercase tracking-wider">
+                                ${dept.num}. ${dept.name}
+                            </h4>
+                            <span class="px-2 py-0.5 rounded bg-blue-500/30 text-blue-200 text-[10px] font-bold uppercase">
+                                Bahagian Disemak
+                            </span>
+                        </div>
+                        <div class="border border-t-0 border-slate-200 rounded-b-xl p-3.5">
+                            <table class="w-full text-xs">
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                            <div class="mt-3 p-3 rounded-lg bg-amber-50/80 border border-amber-200/80 text-xs">
+                                <strong class="text-slate-700">${dept.noteLetter}. Catatan Penemuan:</strong>
+                                <p class="text-slate-600 mt-0.5">${noteText || 'Tiada catatan / semua dalam keadaan baik.'}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('print-modal-area').innerHTML = `
+                <div class="border-b-2 border-slate-800 pb-4 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-bold text-blue-800 uppercase tracking-wider">IKBN Seri Iskandar</p>
+                        <h2 class="text-lg font-extrabold text-slate-900">LAPORAN SEMAKAN KESELAMATAN PEJABAT</h2>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold border ${isSafe ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-red-50 text-red-700 border-red-300'}">
+                        ${rep.overallStatus}
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                    <div><span class="text-slate-500">Pegawai Bertugas:</span> <strong class="block text-slate-900 text-sm">${rep.staffName} (${rep.staffId})</strong></div>
+                    <div><span class="text-slate-500">Bahagian / Cawangan:</span> <strong class="block text-blue-800 text-sm">${rep.staffDept}</strong></div>
+                    <div><span class="text-slate-500">Tarikh Semakan:</span> <strong class="block text-slate-900">${rep.dateStr}</strong></div>
+                    <div><span class="text-slate-500">Masa Laporan:</span> <strong class="block text-slate-900">${rep.timeStr}</strong></div>
+                </div>
+
+                <div class="space-y-3">${sectionsHtml}</div>
+
+                ${(staffSession && staffSession.isAdmin) ? `
+                    <div class="pt-3 border-t border-slate-200 flex justify-end no-print">
+                        <button type="button" onclick="confirmDeleteReport('${rep.id}')"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition">
+                            <i class="fa-solid fa-trash-can"></i> Padam Rekod Ini (Admin)
+                        </button>
+                    </div>
+                ` : ''}
+            `;
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeDetailModal = function() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeModalReport = null;
+        };
+
+        function formatWhatsAppText(rep) {
+            const statusIcon = rep.overallStatus === 'SELAMAT' ? '✅' : '⚠️';
+            const deptCfg = getDeptConfigByName(rep.staffDept);
+            const checkedSectionKey = rep.checkedSectionKey || deptCfg.key;
+
+            let text = `*LAPORAN SEMAKAN KESELAMATAN PEJABAT*\n*IKBN SERI ISKANDAR*\n----------------------------------\n`;
+            text += `📅 Tarikh: ${rep.dateStr}\n⏰ Masa: ${rep.timeStr}\n👤 Pegawai: ${rep.staffName} (${rep.staffId})\n`;
+            text += `🏢 Bahagian: *${rep.staffDept}*\n📊 Status: ${statusIcon} *${rep.overallStatus}*\n\n`;
+
+            DEPARTMENTS_CONFIG.forEach(dept => {
+                text += `*${dept.num}. ${dept.name.toUpperCase()}*\n`;
+                if (dept.key === checkedSectionKey) {
+                    dept.items.forEach(item => {
+                        const val = rep.items[item.id] || 'Belum Disemak';
+                        const mark = val === 'Ya' ? '✅' : (val === 'Tidak' ? '❌' : '⬜');
+                        text += `${mark} ${item.letter}. ${item.label}: ${val}\n`;
+                    });
+                    const noteText = getReportDeptNote(rep, dept.key);
+                    text += `📝 ${dept.noteLetter}. Catatan: ${noteText || 'Tiada'}\n\n`;
+                } else {
+                    text += `🔒 _Tidak Berkaitan / Bukan Bahagian Bertugas_\n\n`;
+                }
+            });
+
+            text += `----------------------------------\n_Peringatan: Semua pintu bilik berkunci & suis elektrik ditutup._`;
+            return text;
+        }
+
+        window.copyCurrentDraftWhatsApp = function() {
+            if (!staffSession) return;
+            const activeDept = getActiveDeptConfig();
+            const activeKey = activeDept.key;
+            const now = new Date();
+            const totalIssues = activeDept.items.filter(i => checklistState[i.id] === 'Tidak').length;
+
+            const draftNotes = {};
+            DEPARTMENTS_CONFIG.forEach(dept => {
+                if (dept.key === activeKey) {
+                    const noteEl = document.getElementById(`notes-${dept.key}`);
+                    draftNotes[dept.key] = noteEl ? noteEl.value.trim() : '';
+                } else {
+                    draftNotes[dept.key] = 'Tidak Berkaitan';
+                }
+            });
+
+            const draftReport = {
+                staffName: staffSession.name,
+                staffId: staffSession.staffId,
+                staffDept: activeDept.name,
+                checkedSectionKey: activeKey,
+                dateStr: now.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                timeStr: now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', hour12: true }),
+                overallStatus: totalIssues === 0 ? 'SELAMAT' : 'PERLU TINDAKAN',
+                items: { ...checklistState },
+                notesByDept: draftNotes
+            };
+            copyToClipboardFallback(formatWhatsAppText(draftReport));
+        };
+
+        window.copyModalReportWhatsApp = function() {
+            if (activeModalReport) copyToClipboardFallback(formatWhatsAppText(activeModalReport));
+        };
+
+        function copyToClipboardFallback(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.left = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast("Ringkasan laporan telah disalin! Sedia ditampal ke WhatsApp.", "success");
+            } catch (err) {
+                showToast("Gagal menyalin teks ke papan keratan.", "error");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function startLiveClock() {
+            const updateClock = () => {
+                const now = new Date();
+                const dateEl = document.getElementById('live-date');
+                const timeEl = document.getElementById('live-time');
+                if (dateEl) dateEl.textContent = now.toLocaleDateString('ms-MY', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+                if (timeEl) timeEl.textContent = now.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            };
+            updateClock();
+            setInterval(updateClock, 1000);
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-800 text-white border-slate-700';
+            let icon = 'fa-circle-info text-blue-400';
+
+            if (type === 'success') { bgClass = 'bg-emerald-900 text-white border-emerald-700'; icon = 'fa-circle-check text-emerald-400'; }
+            else if (type === 'error') { bgClass = 'bg-red-900 text-white border-red-700'; icon = 'fa-circle-exclamation text-red-400'; }
+            else if (type === 'warning') { bgClass = 'bg-amber-900 text-white border-amber-700'; icon = 'fa-triangle-exclamation text-amber-400'; }
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-0 opacity-100 ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-base shrink-0"></i><span class="flex-1 leading-snug">${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+
+            const okBtn = document.getElementById('confirm-ok-btn');
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+            const cleanup = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+            okBtn.onclick = () => { cleanup(); onConfirm(); };
+            cancelBtn.onclick = cleanup;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            startLiveClock();
+            syncFromGoogleSheets(true);
+        });
+    </script>
+</body>
+</html>
