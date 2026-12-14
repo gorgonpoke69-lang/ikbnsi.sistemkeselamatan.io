@@ -699,7 +699,7 @@
         // =====================================================================
         // TAMPAL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
         // =====================================================================
-        const GOOGLE_SHEET_API_URL = "https://script.google.com/a/macros/kbs.gov.my/s/AKfycbzg99DuaCQrDzdI5-nusF5KemcMvUlP3jrMyRvS3x_xlwIxG_4xCsp3PKHid80Cjsp7jA/exec";
+        const GOOGLE_SHEET_API_URL = "https://docs.google.com/spreadsheets/d/1fopAizj9vldsy2LzdxzXwCbFQZkdaP8DOa35_lBv-ls/edit?usp=drivesdk";
 
         const LOCAL_STORAGE_REPORTS_KEY = 'ikbn_si_security_reports_gsheet';
         const LOCAL_STORAGE_PIN_KEY = 'ikbn_si_admin_pin_gsheet';
@@ -821,7 +821,7 @@
 
         // Fungsi Muat Turun Data Terkini dari Google Sheets
         async function syncFromGoogleSheets(silent = false) {
-            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("https://script.google.com/a/macros/kbs.gov.my/s/AKfycbzg99DuaCQrDzdI5-nusF5KemcMvUlP3jrMyRvS3x_xlwIxG_4xCsp3PKHid80Cjsp7jA/exec")) {
+            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("https://docs.google.com/spreadsheets/d/1fopAizj9vldsy2LzdxzXwCbFQZkdaP8DOa35_lBv-ls/edit?usp=drivesdk")) {
                 updateAdminSystemInfo();
                 return;
             }
