@@ -699,7 +699,7 @@
         // =====================================================================
         // TAMPAL URL WEB APP GOOGLE APPS SCRIPT ANDA DI BAWAH INI:
         // =====================================================================
-        const GOOGLE_SHEET_API_URL = "https://docs.google.com/spreadsheets/d/1fopAizj9vldsy2LzdxzXwCbFQZkdaP8DOa35_lBv-ls/edit?usp=drivesdk";
+        const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwfVD9D-falTnCrx8iAuaCaRxWJpIr1bkEgbSGg4nmDFlymseSQNZKlzqaCQDBztMn7/exec";
 
         const LOCAL_STORAGE_REPORTS_KEY = 'ikbn_si_security_reports_gsheet';
         const LOCAL_STORAGE_PIN_KEY = 'ikbn_si_admin_pin_gsheet';
@@ -821,7 +821,7 @@
 
         // Fungsi Muat Turun Data Terkini dari Google Sheets
         async function syncFromGoogleSheets(silent = false) {
-            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("https://docs.google.com/spreadsheets/d/1fopAizj9vldsy2LzdxzXwCbFQZkdaP8DOa35_lBv-ls/edit?usp=drivesdk")) {
+            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("TAMPAL_URL")) {
                 updateAdminSystemInfo();
                 return;
             }
@@ -865,7 +865,7 @@
 
         // Fungsi Hantar Data ke Google Sheets
         async function postToGoogleSheets(payload) {
-            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("https://docs.google.com/spreadsheets/d/1fopAizj9vldsy2LzdxzXwCbFQZkdaP8DOa35_lBv-ls/edit?usp=drivesdk")) return false;
+            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("TAMPAL_URL")) return false;
             try {
                 await fetch(GOOGLE_SHEET_API_URL, {
                     method: 'POST',
