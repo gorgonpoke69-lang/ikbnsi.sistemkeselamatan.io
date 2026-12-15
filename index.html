@@ -821,7 +821,7 @@
 
         // Fungsi Muat Turun Data Terkini dari Google Sheets
         async function syncFromGoogleSheets(silent = false) {
-            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("TAMPAL_URL")) {
+            if (!GOOGLE_SHEET_API_URL || !GOOGLE_SHEET_API_URL.startsWith("https://script.google.com/")) {
                 updateAdminSystemInfo();
                 return;
             }
@@ -864,8 +864,11 @@
         };
 
         // Fungsi Hantar Data ke Google Sheets
-        async function postToGoogleSheets(payload) {
-            if (!GOOGLE_SHEET_API_URL || GOOGLE_SHEET_API_URL.includes("TAMPAL_URL")) return false;
+       async function postToGoogleSheets(payload) {
+            if (!GOOGLE_SHEET_API_URL || !GOOGLE_SHEET_API_URL.startsWith("https://script.google.com/")) {
+                console.warn("URL Google Apps Script tidak sah.");
+                return false;
+            }
             try {
                 await fetch(GOOGLE_SHEET_API_URL, {
                     method: 'POST',
