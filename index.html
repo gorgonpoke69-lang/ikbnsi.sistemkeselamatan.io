@@ -140,8 +140,8 @@
                 <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-300 via-transparent to-transparent"></div>
                 <div class="relative z-10">
                     <div class="w-20 h-20 mx-auto flex items-center justify-center mb-3">
-    <img src="logo-ilkbs.png" alt="Logo ILKBS" class="w-full h-full object-contain drop-shadow-md">
-</div>
+                        <img src="logo-ilkbs.png" alt="Logo ILKBS" class="w-full h-full object-contain drop-shadow-md">
+                    </div>
                     <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-semibold tracking-wider uppercase mb-2">
                         Portal Rasmi Keselamatan
                     </span>
@@ -175,26 +175,26 @@
                 <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3">
                     <i class="fa-solid fa-circle-info text-blue-600 mt-0.5"></i>
                     <p class="text-xs text-blue-800 leading-relaxed">
-                        Sila masukkan maklumat pengenalan pegawai bertugas untuk mengakses sistem semakan keselamatan pejabat.
+                        Hanya <strong>ID Pegawai yang berdaftar</strong> sahaja dibenarkan mengakses sistem semakan keselamatan pejabat ini.
                     </p>
                 </div>
 
                 <div>
                     <label for="staff-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        Nama Pegawai <span class="text-red-500">*</span>
+                        ID Pegawai (Akses Dibenarkan) <span class="text-red-500">*</span>
                     </label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
-                            <i class="fa-solid fa-user"></i>
+                            <i class="fa-solid fa-user-check"></i>
                         </span>
-                        <input type="text" id="staff-name" required placeholder="Contoh: Farizal"
-                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-medium transition">
+                        <input type="text" id="staff-name" required autocomplete="username" placeholder="Contoh: farizularizal"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-medium lowercase transition">
                     </div>
                 </div>
 
                 <div>
                     <label for="staff-id" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        No. Kakitangan / ID Pegawai <span class="text-red-500">*</span>
+                        No. Kakitangan / Kod Tugas <span class="text-red-500">*</span>
                     </label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -313,8 +313,8 @@
             <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 flex items-center justify-center shrink-0">
-    <img src="logo-ilkbs.png" alt="Logo ILKBS" class="w-full h-full object-contain">
-</div>
+                        <img src="logo-ilkbs.png" alt="Logo ILKBS" class="w-full h-full object-contain">
+                    </div>
                     <div>
                         <div class="flex items-center gap-2">
                             <h1 class="font-bold text-sm sm:text-base leading-tight">Semakan Keselamatan Pejabat</h1>
@@ -701,6 +701,69 @@
         // =====================================================================
         const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwfVD9D-falTnCrx8iAuaCaRxWJpIr1bkEgbSGg4nmDFlymseSQNZKlzqaCQDBztMn7/exec";
 
+        // =====================================================================
+        // SENARAI ID PEGAWAI YANG DIBENARKAN AKSES LOG MASUK
+        // =====================================================================
+        const ALLOWED_STAFF_IDS = [
+            "farizularizal",
+            "muadzam",
+            "halifi",
+            "mashasyima",
+            "sfaridah",
+            "anissa.abdullah",
+            "salina_mismail",
+            "nurulhudaghazali",
+            "suhailaz",
+            "azizah.hussain",
+            "maihafzan",
+            "azura.sejali",
+            "marziana.asmawi",
+            "izzah.yusof",
+            "anis.salmi",
+            "ibrahimhussin",
+            "ramlimuhamad",
+            "mohamadnazrin",
+            "hazalina",
+            "shahrin",
+            "tajulridwan",
+            "ahmadsyawal",
+            "muhdhanif",
+            "sitishahirah",
+            "zurina",
+            "sitizaina",
+            "fakhrurrazi",
+            "firdaus.e",
+            "kamaruzamani",
+            "nordalilah.yusof",
+            "nursyazhwan",
+            "atikah",
+            "nurishah",
+            "kamarul.rizal",
+            "mohdzul",
+            "mohdazran",
+            "wmfadhli",
+            "khairi.alwi",
+            "noliazri",
+            "akmalnoordin",
+            "mohdadli",
+            "mohdfaize",
+            "amir.akmal",
+            "zamzarina",
+            "khairulanuar",
+            "sitiazira",
+            "saifullahsuhaimi",
+            "shazrina",
+            "m.kairulnizam",
+            "emiyusida",
+            "noorhanisah",
+            "linakhalida",
+            "syedmohathir",
+            "zalina.hashim",
+            "norrizan",
+            "noraazian",
+            "peimei"
+        ];
+
         const LOCAL_STORAGE_REPORTS_KEY = 'ikbn_si_security_reports_gsheet';
         const LOCAL_STORAGE_PIN_KEY = 'ikbn_si_admin_pin_gsheet';
 
@@ -864,7 +927,7 @@
         };
 
         // Fungsi Hantar Data ke Google Sheets
-       async function postToGoogleSheets(payload) {
+        async function postToGoogleSheets(payload) {
             if (!GOOGLE_SHEET_API_URL || !GOOGLE_SHEET_API_URL.startsWith("https://script.google.com/")) {
                 console.warn("URL Google Apps Script tidak sah.");
                 return false;
@@ -1243,15 +1306,22 @@
             }
         }
 
-        // Log Masuk Pegawai
+        // Log Masuk Pegawai (Pengesahan ID Pegawai Berdaftar)
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const name = document.getElementById('staff-name').value.trim();
+            const rawUserId = document.getElementById('staff-name').value.trim().toLowerCase();
             const staffId = document.getElementById('staff-id').value.trim().toUpperCase();
             const dept = document.getElementById('staff-dept').value;
 
-            if (!name || !staffId || !dept) {
+            if (!rawUserId || !staffId || !dept) {
                 showToast("Sila lengkapkan semua maklumat log masuk.", "error");
+                return;
+            }
+
+            // Semak sama ada ID wujud dalam senarai yang dibenarkan
+            if (!ALLOWED_STAFF_IDS.includes(rawUserId)) {
+                showToast("Akses Ditolak: ID Pegawai tidak berdaftar atau tiada kebenaran akses.", "error");
+                document.getElementById('staff-name').focus();
                 return;
             }
 
@@ -1259,12 +1329,13 @@
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Memuatkan...</span>`;
 
-            staffSession = { name, staffId, dept, isAdmin: false };
+            // Simpan rawUserId dalam harta 'name' supaya terus serasi dengan Google Sheets (staffName)
+            staffSession = { name: rawUserId, staffId, dept, isAdmin: false };
             const deptCfg = getDeptConfigByName(dept);
 
-            document.getElementById('header-staff-name').textContent = name;
+            document.getElementById('header-staff-name').textContent = rawUserId;
             document.getElementById('header-staff-meta').textContent = `${staffId} • ${dept}`;
-            document.getElementById('mobile-staff-name').textContent = name;
+            document.getElementById('mobile-staff-name').textContent = rawUserId;
             document.getElementById('mobile-staff-id').textContent = `${staffId} (${deptCfg.shortName})`;
             document.getElementById('header-admin-badge').classList.add('hidden');
 
@@ -1304,7 +1375,7 @@
             
             btn.disabled = false;
             btn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i><span>Log Masuk Pegawai</span>`;
-            showToast(`Selamat bertugas, ${name} (${dept})!`, "success");
+            showToast(`Selamat bertugas, ${rawUserId} (${dept})!`, "success");
         });
 
         // Log Masuk Admin
@@ -1632,7 +1703,7 @@
             const escapeCSV = (val) => `"${String(val ?? '').replace(/\r?\n|\r/g, ' ').replace(/"/g, '""')}"`;
 
             const headers = [
-                'Bil', 'Tarikh', 'Masa', 'Bahagian / Cawangan', 'Nama Pegawai',
+                'Bil', 'Tarikh', 'Masa', 'Bahagian / Cawangan', 'ID Pegawai',
                 'No. Kakitangan', 'Status Keseluruhan', 'Bilangan Isu (Tidak)',
                 'Senarai Item Bermasalah', 'Perincian Semua Semakan', 'Catatan Penemuan'
             ];
@@ -1785,7 +1856,7 @@
                                 </span>
                             </div>
                             <h4 class="text-sm font-bold text-slate-900">
-                                Pegawai: ${rep.staffName} <span class="text-xs font-normal text-slate-500">(${rep.staffId})</span>
+                                ID Pegawai: ${rep.staffName} <span class="text-xs font-normal text-slate-500">(${rep.staffId})</span>
                             </h4>
                             ${(!isSafe && activeNote && activeNote !== 'Tidak Berkaitan / Bukan Bahagian Bertugas') ? `
                                 <p class="text-xs text-red-700 bg-red-50 px-2.5 py-1.5 rounded-lg border border-red-100 mt-1 line-clamp-1">
@@ -1870,20 +1941,20 @@
 
             document.getElementById('print-modal-area').innerHTML = `
                 <div class="border-b-2 border-slate-800 pb-4 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-        <img src="logo-ilkbs.png" alt="Logo ILKBS" class="w-12 h-12 object-contain shrink-0">
-        <div>
-            <p class="text-xs font-bold text-blue-800 uppercase tracking-wider">IKBN Seri Iskandar</p>
-            <h2 class="text-lg font-extrabold text-slate-900">LAPORAN SEMAKAN KESELAMATAN PEJABAT</h2>
-        </div>
-    </div>
+                    <div class="flex items-center gap-3">
+                        <img src="logo-ilkbs.png" alt="Logo ILKBS" class="w-12 h-12 object-contain shrink-0">
+                        <div>
+                            <p class="text-xs font-bold text-blue-800 uppercase tracking-wider">IKBN Seri Iskandar</p>
+                            <h2 class="text-lg font-extrabold text-slate-900">LAPORAN SEMAKAN KESELAMATAN PEJABAT</h2>
+                        </div>
+                    </div>
                     <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold border ${isSafe ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-red-50 text-red-700 border-red-300'}">
                         ${rep.overallStatus}
                     </span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
-                    <div><span class="text-slate-500">Pegawai Bertugas:</span> <strong class="block text-slate-900 text-sm">${rep.staffName} (${rep.staffId})</strong></div>
+                    <div><span class="text-slate-500">ID Pegawai Bertugas:</span> <strong class="block text-slate-900 text-sm">${rep.staffName} (${rep.staffId})</strong></div>
                     <div><span class="text-slate-500">Bahagian / Cawangan:</span> <strong class="block text-blue-800 text-sm">${rep.staffDept}</strong></div>
                     <div><span class="text-slate-500">Tarikh Semakan:</span> <strong class="block text-slate-900">${rep.dateStr}</strong></div>
                     <div><span class="text-slate-500">Masa Laporan:</span> <strong class="block text-slate-900">${rep.timeStr}</strong></div>
@@ -1919,7 +1990,7 @@
             const checkedSectionKey = rep.checkedSectionKey || deptCfg.key;
 
             let text = `*LAPORAN SEMAKAN KESELAMATAN PEJABAT*\n*IKBN SERI ISKANDAR*\n----------------------------------\n`;
-            text += `📅 Tarikh: ${rep.dateStr}\n⏰ Masa: ${rep.timeStr}\n👤 Pegawai: ${rep.staffName} (${rep.staffId})\n`;
+            text += `📅 Tarikh: ${rep.dateStr}\n⏰ Masa: ${rep.timeStr}\n👤 ID Pegawai: ${rep.staffName} (${rep.staffId})\n`;
             text += `🏢 Bahagian: *${rep.staffDept}*\n📊 Status: ${statusIcon} *${rep.overallStatus}*\n\n`;
 
             DEPARTMENTS_CONFIG.forEach(dept => {
