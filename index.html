@@ -165,7 +165,6 @@
     <!-- ===================================================================== -->
     <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-ikbn-blue to-blue-950">
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200/50">
-            <!-- Header Kad Log Masuk -->
             <div class="bg-ikbn-blue px-6 py-8 text-center relative overflow-hidden">
                 <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-300 via-transparent to-transparent"></div>
                 <div class="relative z-10">
@@ -245,7 +244,6 @@
                         </span>
                         <select id="staff-dept" required
                             class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-sm font-medium bg-white transition">
-                            <!-- Dijana secara dinamik oleh JavaScript -->
                         </select>
                     </div>
                     <p class="text-[11px] text-slate-500 mt-1.5 flex items-center gap-1">
@@ -439,7 +437,6 @@
 
                 <!-- SUB-TAB 1: PEMANTAUAN HARIAN & EKSPORT -->
                 <div id="admin-subcontent-monitor" class="space-y-6">
-                    <!-- Kad Pemilih Tarikh & Statistik Ringkas Harian -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
                             <div>
@@ -508,7 +505,6 @@
                                 Status Mengikut Bahagian / Cawangan (<span id="admin-selected-date-label">-</span>)
                             </h3>
                             <div id="admin-dept-matrix" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                                <!-- Kad matriks bahagian dijana secara dinamik -->
                             </div>
                         </div>
                     </div>
@@ -540,7 +536,6 @@
                                 <label for="export-dept-filter" class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">Bahagian / Cawangan</label>
                                 <select id="export-dept-filter"
                                     class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-blue-600 outline-none">
-                                    <!-- Dijana secara dinamik -->
                                 </select>
                             </div>
                         </div>
@@ -561,7 +556,6 @@
 
                 <!-- SUB-TAB 2: TETAPAN CAWANGAN / BAHAGIAN & ITEM SEMAKAN -->
                 <div id="admin-subcontent-depts" class="hidden space-y-6">
-                    <!-- Kad Tambah Bahagian / Cawangan Baharu -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <div class="flex items-start gap-3">
@@ -580,7 +574,6 @@
                             </button>
                         </div>
 
-                        <!-- Borang Tambah Bahagian Baharu -->
                         <form onsubmit="handleAddDepartment(event)" class="grid grid-cols-1 sm:grid-cols-12 items-end gap-3 bg-blue-50/70 p-4 rounded-xl border border-blue-200/80">
                             <div class="sm:col-span-7">
                                 <label for="new-dept-name" class="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">Nama Bahagian / Cawangan Baharu <span class="text-red-500">*</span></label>
@@ -602,15 +595,12 @@
                         </form>
                     </div>
 
-                    <!-- Senarai Kad Bahagian & Pengurusan Item Dalamnya -->
                     <div id="admin-departments-editor-list" class="space-y-4">
-                        <!-- Dijana secara dinamik oleh JavaScript -->
                     </div>
                 </div>
 
                 <!-- SUB-TAB 3: TETAPAN ID PEGAWAI & PIN KESELAMATAN -->
                 <div id="admin-subcontent-staff" class="hidden space-y-6">
-                    <!-- Kad Pengurusan ID Pegawai -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
                             <div class="flex items-start gap-3">
@@ -624,7 +614,6 @@
                             </div>
                         </div>
 
-                        <!-- Tambah ID Pegawai & Carian -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <form onsubmit="handleAddStaffId(event)" class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                                 <input type="text" id="new-staff-id-input" required placeholder="Masukkan ID pegawai baharu (cth: ahmad.ali)"
@@ -643,13 +632,10 @@
                             </div>
                         </div>
 
-                        <!-- Grid Senarai ID Pegawai -->
                         <div id="admin-staff-list-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 max-h-96 overflow-y-auto pr-1">
-                            <!-- Dijana secara dinamik oleh JavaScript -->
                         </div>
                     </div>
 
-                    <!-- Kad Tetapan Keselamatan PIN Admin -->
                     <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
                         <div class="flex items-start gap-3">
                             <div class="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shrink-0 mt-0.5">
@@ -681,7 +667,7 @@
                     </div>
                 </div>
 
-                <!-- Kad Info Sistem & Profil Pentadbir (Sentiasa dipaparkan di bawah Tab Admin) -->
+                <!-- Kad Info Sistem & Profil Pentadbir -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div class="flex items-start gap-3">
                         <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0 mt-0.5">
@@ -706,7 +692,6 @@
             <!-- =============================================================== -->
             <div id="tab-content-checklist" class="space-y-6">
                 
-                <!-- Panel Kawalan Pantas (Semakan Pukal & Ringkasan Status) -->
                 <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -745,7 +730,6 @@
 
                 <!-- BEKAS DINAMIK UNTUK SEMUA BAHAGIAN / CAWANGAN PEJABAT -->
                 <div id="departments-checklist-container" class="space-y-6">
-                    <!-- Seksyen bahagian akan dijana secara dinamik oleh JavaScript -->
                 </div>
 
                 <!-- Butang Tindakan Penghantaran Laporan -->
@@ -773,7 +757,6 @@
             <!-- TAB 2: REKOD & SEJARAH SEMAKAN                                  -->
             <!-- =============================================================== -->
             <div id="tab-content-history" class="hidden space-y-5">
-                <!-- Bar Penapis & Statistik -->
                 <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <div class="flex flex-wrap items-center gap-2">
@@ -789,7 +772,6 @@
                         </button>
                         <select id="filter-dept" onchange="renderHistoryList()"
                             class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-slate-50 focus:border-blue-600 outline-none max-w-xs">
-                            <!-- Dijana secara dinamik -->
                         </select>
                         <select id="filter-status" onchange="renderHistoryList()"
                             class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-slate-50 focus:border-blue-600 outline-none">
@@ -800,7 +782,6 @@
                     </div>
                 </div>
 
-                <!-- Senarai Kad Sejarah Laporan -->
                 <div id="history-list-container" class="space-y-3">
                     <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
                         <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-600 mb-2"></i>
@@ -824,7 +805,6 @@
     <!-- SKRIP APLIKASI & INTEGRASI GOOGLE SHEETS                              -->
     <!-- ===================================================================== -->
     <script>
-        // URL Web App Google Apps Script
         const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbziH1CtS6rfn_wAWVR3tidKPxfRHZXvxUyENrkdHyR32ehJ2-zJWD83mseymDX6ThDa/exec";
 
         const LOCAL_STORAGE_REPORTS_KEY = 'ikbn_si_security_reports_gsheet';
@@ -832,7 +812,6 @@
         const LOCAL_STORAGE_DEPTS_KEY = 'ikbn_si_departments_config_gsheet';
         const LOCAL_STORAGE_STAFF_KEY = 'ikbn_si_allowed_staff_gsheet';
 
-        // Data Lalai Senarai ID Pegawai (akan digantikan oleh data Google Sheets apabila disegerakkan)
         const DEFAULT_ALLOWED_STAFF_IDS = [
             "farizularizal", "muadzam", "halifi", "mashasyima", "sfaridah", "anissa.abdullah",
             "salina_mismail", "nurulhudaghazali", "suhailaz", "azizah.hussain", "maihafzan",
@@ -846,7 +825,6 @@
             "linakhalida", "syedmohathir", "zalina.hashim", "norrizan", "noraazian", "peimei"
         ];
 
-        // Data Lalai Konfigurasi Bahagian & Item (akan digantikan oleh data Google Sheets apabila disegerakkan)
         const DEFAULT_DEPARTMENTS_CONFIG = [
             {
                 key: 'pentadbiran',
@@ -941,7 +919,6 @@
             'bg-indigo-100 text-indigo-800 border-indigo-200'
         ];
 
-        // Pemboleh Ubah Dinamik (Boleh diubah suai oleh Admin & disimpan ke Google Sheets)
         let currentAdminPin = localStorage.getItem(LOCAL_STORAGE_PIN_KEY) || 'IKBN2026';
         let ALLOWED_STAFF_IDS = loadLocalJSON(LOCAL_STORAGE_STAFF_KEY, [...DEFAULT_ALLOWED_STAFF_IDS]);
         let DEPARTMENTS_CONFIG = loadLocalJSON(LOCAL_STORAGE_DEPTS_KEY, JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS_CONFIG)));
@@ -952,6 +929,7 @@
         let notesState = {};
         let adminSelectedDeptKey = DEPARTMENTS_CONFIG[0] ? DEPARTMENTS_CONFIG[0].key : 'pentadbiran';
         let reportsHistory = loadLocalJSON(LOCAL_STORAGE_REPORTS_KEY, []);
+        let pendingSyncReportIds = new Set(); // Menjejaki laporan yang sedang disegerakkan ke awan
         let activeModalReport = null;
 
         function loadLocalJSON(key, fallback) {
@@ -969,7 +947,6 @@
             } catch (e) {}
         }
 
-        // Menjana semula penomboran & abjad (a, b, c...) secara automatik setiap kali senarai diubah
         function normalizeDepartmentsConfig() {
             DEPARTMENTS_CONFIG.forEach((dept, dIdx) => {
                 dept.num = dIdx + 1;
@@ -984,7 +961,6 @@
             saveLocalJSON(LOCAL_STORAGE_DEPTS_KEY, DEPARTMENTS_CONFIG);
         }
 
-        // Mengisi semua dropdown bahagian secara dinamik (Log Masuk, Eksport Admin, Penapis Sejarah)
         function populateAllDeptDropdowns() {
             const loginSelect = document.getElementById('staff-dept');
             const exportSelect = document.getElementById('export-dept-filter');
@@ -1012,41 +988,57 @@
             }
         }
 
-        // Fungsi Muat Turun Data Terkini dari Google Sheets
+        // Fungsi Muat Turun Data Terkini dari Google Sheets dengan perlindungan rekod baharu
         async function syncFromGoogleSheets(silent = false) {
             if (!GOOGLE_SHEET_API_URL || !GOOGLE_SHEET_API_URL.startsWith("https://script.google.com/")) {
                 updateAdminSystemInfo();
                 return;
             }
             try {
-                const res = await fetch(GOOGLE_SHEET_API_URL);
+                // Tambah parameter cache-buster supaya pelayar sentiasa ambil data terkini
+                const urlWithCacheBust = `${GOOGLE_SHEET_API_URL}?t=${Date.now()}`;
+                const res = await fetch(urlWithCacheBust, { redirect: 'follow' });
                 const data = await res.json();
+
                 if (data.status === 'success') {
                     isCloudConnected = true;
 
-                    // 1. PIN Admin
                     if (data.adminPin) {
                         currentAdminPin = String(data.adminPin);
                         localStorage.setItem(LOCAL_STORAGE_PIN_KEY, currentAdminPin);
                     }
 
-                    // 2. Tetapan Bahagian & Item Semakan
                     if (Array.isArray(data.departmentsConfig) && data.departmentsConfig.length > 0) {
                         DEPARTMENTS_CONFIG = data.departmentsConfig;
                         normalizeDepartmentsConfig();
                         populateAllDeptDropdowns();
                     }
 
-                    // 3. Senarai ID Pegawai
                     if (Array.isArray(data.allowedStaffIds) && data.allowedStaffIds.length > 0) {
                         ALLOWED_STAFF_IDS = data.allowedStaffIds;
                         saveLocalJSON(LOCAL_STORAGE_STAFF_KEY, ALLOWED_STAFF_IDS);
                     }
 
-                    // 4. Rekod Laporan
-                    const fetched = data.reports || [];
-                    fetched.sort((a, b) => (b.timestampMs || 0) - (a.timestampMs || 0));
-                    reportsHistory = fetched;
+                    // Gabungkan laporan dari Google Sheets dengan sebarang laporan baharu tempatan yang belum selesai diproses awan
+                    const cloudReports = Array.isArray(data.reports) ? data.reports : [];
+                    const cloudIds = new Set(cloudReports.map(r => String(r.id).trim()));
+
+                    // Buang ID dari senarai menunggu jika sudah wujud dalam Google Sheets
+                    for (const id of Array.from(pendingSyncReportIds)) {
+                        if (cloudIds.has(id)) {
+                            pendingSyncReportIds.delete(id);
+                        }
+                    }
+
+                    // Kekalkan rekod tempatan yang masih dalam proses penyegerakan
+                    const unsyncedLocalReports = reportsHistory.filter(r =>
+                        pendingSyncReportIds.has(String(r.id).trim()) && !cloudIds.has(String(r.id).trim())
+                    );
+
+                    const merged = [...unsyncedLocalReports, ...cloudReports];
+                    merged.sort((a, b) => (Number(b.timestampMs) || 0) - (Number(a.timestampMs) || 0));
+
+                    reportsHistory = merged;
                     saveLocalJSON(LOCAL_STORAGE_REPORTS_KEY, reportsHistory);
 
                     updateHistoryBadgeCount();
@@ -1079,20 +1071,24 @@
             }
         };
 
-        // Fungsi Hantar Data ke Google Sheets
+        // Fungsi Hantar Data ke Google Sheets (menunggu pengesahan pelayan)
         async function postToGoogleSheets(payload) {
             if (!GOOGLE_SHEET_API_URL || !GOOGLE_SHEET_API_URL.startsWith("https://script.google.com/")) {
                 console.warn("URL Google Apps Script tidak sah.");
                 return false;
             }
             try {
-                await fetch(GOOGLE_SHEET_API_URL, {
+                const response = await fetch(GOOGLE_SHEET_API_URL, {
                     method: 'POST',
-                    mode: 'no-cors',
+                    redirect: 'follow',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
-                return true;
+                if (response.ok) {
+                    const result = await response.json().catch(() => ({ status: 'success' }));
+                    return result.status === 'success';
+                }
+                return false;
             } catch (error) {
                 console.error("Ralat menghantar ke Google Sheets:", error);
                 return false;
@@ -1106,13 +1102,39 @@
             return `${y}-${m}-${d}`;
         }
 
+        // Penukar tarikh pintar untuk menyokong pelbagai format daripada Google Sheets
         function getReportISODate(rep) {
-            if (rep.isoDate) return rep.isoDate;
-            if (rep.timestampMs) return getLocalISODate(new Date(rep.timestampMs));
-            if (rep.dateStr && rep.dateStr.includes('/')) {
-                const parts = rep.dateStr.split('/');
-                if (parts.length === 3) {
-                    return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+            if (!rep) return '';
+
+            // 1. Jika ada timestampMs yang sah, gunakan waktu tempatan
+            if (rep.timestampMs && !isNaN(Number(rep.timestampMs)) && Number(rep.timestampMs) > 0) {
+                return getLocalISODate(new Date(Number(rep.timestampMs)));
+            }
+
+            // 2. Semak medan isoDate
+            if (rep.isoDate) {
+                const rawIso = String(rep.isoDate).trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(rawIso)) {
+                    return rawIso;
+                }
+                if (rawIso.includes('T')) {
+                    const parsed = new Date(rawIso);
+                    if (!isNaN(parsed.getTime())) return getLocalISODate(parsed);
+                }
+            }
+
+            // 3. Semak medan dateStr (DD/MM/YYYY atau YYYY-MM-DD)
+            if (rep.dateStr) {
+                const rawDate = String(rep.dateStr).trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) return rawDate;
+                if (rawDate.includes('/')) {
+                    const parts = rawDate.split('/');
+                    if (parts.length === 3) {
+                        const day = parts[0].padStart(2, '0');
+                        const month = parts[1].padStart(2, '0');
+                        const year = parts[2].length === 2 ? '20' + parts[2] : parts[2];
+                        return `${year}-${month}-${day}`;
+                    }
                 }
             }
             return '';
@@ -1120,7 +1142,7 @@
 
         function getDeptConfigByName(deptName) {
             if (!deptName) return DEPARTMENTS_CONFIG[0];
-            const exact = DEPARTMENTS_CONFIG.find(d => d.name === deptName);
+            const exact = DEPARTMENTS_CONFIG.find(d => d.name.trim().toLowerCase() === String(deptName).trim().toLowerCase());
             if (exact) return exact;
             return DEPARTMENTS_CONFIG[0];
         }
@@ -1474,7 +1496,6 @@
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Mengesahkan...</span>`;
 
-            // Segerakkan senarai ID Pegawai & Bahagian terkini dari Google Sheets sebelum semak
             await syncFromGoogleSheets(true);
 
             if (!ALLOWED_STAFF_IDS.includes(rawUserId)) {
@@ -1648,6 +1669,7 @@
                 btnAdmin.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-slate-900 text-amber-400 shadow-sm";
                 contentAdmin.classList.remove('hidden');
                 renderAdminDashboard();
+                await syncFromGoogleSheets(true);
             } else if (tabName === 'checklist') {
                 btnCheck.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-blue-700 text-white shadow-sm";
                 contentCheck.classList.remove('hidden');
@@ -1656,8 +1678,8 @@
             } else {
                 btnHist.className = "py-3 px-4 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition bg-blue-700 text-white shadow-sm";
                 contentHist.classList.remove('hidden');
-                await syncFromGoogleSheets(true);
                 renderHistoryList();
+                await syncFromGoogleSheets(true);
             }
         };
 
@@ -1675,6 +1697,7 @@
                 }
             });
 
+            if (subName === 'monitor') renderAdminDashboard();
             if (subName === 'depts') renderAdminDepartmentsEditor();
             if (subName === 'staff') renderAdminStaffList();
         };
@@ -1752,7 +1775,6 @@
                                 ${itemsHtml || '<p class="text-xs text-slate-400 italic">Tiada item semakan dalam bahagian ini.</p>'}
                             </div>
 
-                            <!-- Borang Tambah Item Baharu ke Dalam Bahagian Ini -->
                             <form onsubmit="handleAddDeptItem(event, ${dIdx})" class="pt-3 border-t border-slate-100 grid grid-cols-1 md:grid-cols-12 items-center gap-2">
                                 <div class="md:col-span-4">
                                     <input type="text" id="new-item-label-${dIdx}" required placeholder="Nama item baharu (cth: Bilik Mesyuarat)"
@@ -2060,7 +2082,7 @@
 
             const btn = document.getElementById('submit-report-btn');
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menghantar...</span>`;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>Menyimpan ke Google Sheets...</span>`;
 
             const now = new Date();
             const isoDate = getLocalISODate(now);
@@ -2098,14 +2120,17 @@
             };
 
             try {
+                // Tandakan sebagai sedang disegerakkan supaya tidak hilang jika awan lambat
+                pendingSyncReportIds.add(reportPayload.id);
+                reportsHistory.unshift(reportPayload);
+                saveLocalJSON(LOCAL_STORAGE_REPORTS_KEY, reportsHistory);
+                updateHistoryBadgeCount();
+
+                // Hantar dan tunggu pengesahan daripada Google Sheets
                 await postToGoogleSheets({
                     action: 'addReport',
                     report: reportPayload
                 });
-
-                reportsHistory.unshift(reportPayload);
-                saveLocalJSON(LOCAL_STORAGE_REPORTS_KEY, reportsHistory);
-                updateHistoryBadgeCount();
 
                 showToast(`Laporan semakan bagi ${activeDept.name} berjaya disimpan ke Google Sheets!`, "success");
                 
@@ -2151,7 +2176,10 @@
             dayReports.forEach(r => { totalDayIssues += Number(r.totalIssues || 0); });
 
             const matrixHtml = DEPARTMENTS_CONFIG.map(dept => {
-                const deptReports = dayReports.filter(r => r.staffDept === dept.name || r.checkedSectionKey === dept.key);
+                const deptReports = dayReports.filter(r =>
+                    String(r.checkedSectionKey || '').trim() === dept.key ||
+                    String(r.staffDept || '').trim().toLowerCase() === dept.name.trim().toLowerCase()
+                );
                 const latestRep = deptReports.length > 0 ? deptReports[0] : null;
 
                 if (latestRep) {
@@ -2174,7 +2202,7 @@
                             <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/70">
                                 ${statusBadge}
                                 <div class="text-right text-[11px] text-slate-600">
-                                    <p class="font-bold text-slate-800">${latestRep.staffName}</p>
+                                    <p class="font-bold text-slate-800">${latestRep.staffName} (${latestRep.staffId})</p>
                                     <p><i class="fa-regular fa-clock mr-1"></i>${latestRep.timeStr}</p>
                                 </div>
                             </div>
@@ -2318,13 +2346,15 @@
                 "Padam Rekod Laporan",
                 "Adakah anda pasti ingin memadam rekod laporan ini secara kekal daripada Google Sheets?",
                 async () => {
-                    await postToGoogleSheets({ action: 'deleteReport', id: reportId });
-                    reportsHistory = reportsHistory.filter(r => r.id !== reportId);
+                    pendingSyncReportIds.delete(String(reportId).trim());
+                    reportsHistory = reportsHistory.filter(r => String(r.id).trim() !== String(reportId).trim());
                     saveLocalJSON(LOCAL_STORAGE_REPORTS_KEY, reportsHistory);
                     updateHistoryBadgeCount();
                     renderHistoryList();
                     renderAdminDashboard();
                     closeDetailModal();
+
+                    await postToGoogleSheets({ action: 'deleteReport', id: reportId });
                     showToast("Rekod laporan telah berjaya dipadam.", "info");
                 }
             );
@@ -2406,7 +2436,7 @@
         };
 
         window.openReportDetail = function(reportId) {
-            const rep = reportsHistory.find(r => r.id === reportId);
+            const rep = reportsHistory.find(r => String(r.id).trim() === String(reportId).trim());
             if (!rep) return;
 
             activeModalReport = rep;
